@@ -12,6 +12,7 @@ const restartLevelButton = document.querySelector("#restart-level-button");
 const retryButton = document.querySelector("#retry-button");
 const titleButton = document.querySelector("#title-button");
 const gameOverScreen = document.querySelector("#game-over-screen");
+const levelCompleteScreen = document.querySelector("#level-complete-screen");
 const gameArena = document.querySelector("#game-arena");
 const shiftingPath = document.querySelector("#shifting-path");
 const player = document.querySelector("#player");
@@ -25,6 +26,9 @@ const keyCountDisplay = document.querySelector("#key-count");
 const treasureCountDisplay = document.querySelector("#treasure-count");
 const scoreDisplay = document.querySelector("#score-count");
 const finalScore = document.querySelector("#final-score");
+const completionScore = document.querySelector("#completion-score");
+const completionSummary = document.querySelector("#completion-summary");
+const nextLevelButton = document.querySelector("#next-level-button");
 const soundToggle = document.querySelector("#sound-toggle");
 const audioStatus = document.querySelector("#audio-status");
 const announcement = document.querySelector("#screen-announcement");
@@ -54,7 +58,7 @@ const treasureSites = Array.from(document.querySelectorAll(".treasure-site"), (e
   collected: false,
 }));
 const collectibleItems = [...keyItems, ...treasureSites];
-const defaultGameStatus = "Follow the path, collect keys, search for treasure, and avoid ghosts.";
+const defaultGameStatus = "Find 3 keys to escape. Search for treasure and avoid ghosts.";
 
 let playerX = 0;
 let playerY = 0;
@@ -70,6 +74,7 @@ let lives = startingLives;
 let keysCollected = 0;
 let treasuresCollected = 0;
 let score = 0;
+let levelOneCompleted = false;
 let isPaused = false;
 let pausedAt = 0;
 let audioContext = null;
@@ -183,6 +188,20 @@ function collectNearbyItems() {
   if (scoreChanged) {
     updateCollectionHud();
   }
+}
+
+function completeLevelOne() {
+  levelOneCompleted = true;
+  completionScore.textContent = score.toLocaleString();
+  completionSummary.textContent =
+    `KEYS · ${keysCollected} / ${keyItems.length} · CACHES · ${treasuresCollected} / ${treasureSites.length}`;
+  stopMovement();
+  showScreen(
+    levelCompleteScreen,
+    gameScreen,
+    `Level 1 complete. Final score: ${score.toLocaleString()} points.`,
+  );
+  nextLevelButton.focus();
 }
 
 function createAudioScene() {
@@ -608,6 +627,11 @@ function updatePlayer(timestamp) {
   }
 
   collectNearbyItems();
+  if (keysCollected === keyItems.length) {
+    completeLevelOne();
+    return;
+  }
+
   player.classList.toggle("player--stunned", timestamp < stunnedUntil);
   player.classList.toggle("player--moving", magnitude > 0);
   gameArena.classList.toggle("game-arena--moving", magnitude > 0);
@@ -690,6 +714,13 @@ backButton.addEventListener("click", () => {
 });
 
 enterLevelButton.addEventListener("click", () => {
+  if (levelOneCompleted) {
+    levelOneCompleted = false;
+    health = 100;
+    lives = startingLives;
+    updateVitals();
+    resetCollectibles();
+  }
   showScreen(gameScreen, chapterScreen, "Chapter one. Use WASD or the arrow keys to move.");
   startMovement();
 });
@@ -705,6 +736,11 @@ resumeButton.addEventListener("click", resumeGame);
 restartLevelButton.addEventListener("click", restartPausedRun);
 
 retryButton.addEventListener("click", restartRun);
+
+nextLevelButton.addEventListener("click", () => {
+  showScreen(chapterScreen, levelCompleteScreen, "Level one complete. Choose your next chapter.");
+  enterLevelButton.focus();
+});
 
 titleButton.addEventListener("click", () => {
   stopMovement();

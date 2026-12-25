@@ -1309,6 +1309,79 @@ h2 span {
   margin-bottom: 0;
 }
 
+.screen--level-complete {
+  padding: 24px;
+}
+
+.completion-card {
+  display: grid;
+  width: min(100%, 520px);
+  justify-items: center;
+  padding: clamp(28px, 6vw, 56px);
+  border: 1px solid rgb(198 168 121 / 56%);
+  background:
+    radial-gradient(ellipse at 50% 0, rgb(198 168 121 / 10%), transparent 58%),
+    rgb(8 12 11 / 90%);
+  box-shadow: 0 20px 80px rgb(0 0 0 / 48%), 0 0 45px rgb(198 168 121 / 8%);
+  text-align: center;
+  backdrop-filter: blur(12px);
+}
+
+.completion-card .eyebrow {
+  margin-bottom: 13px;
+  color: #d3c3a7;
+}
+
+.completion-card h2 {
+  margin-bottom: 12px;
+  color: #ece8dd;
+  font-size: clamp(30px, 7vw, 52px);
+  letter-spacing: 0.1em;
+}
+
+.completion-card h2 span {
+  display: block;
+  color: #d2b57f;
+}
+
+.completion-copy {
+  max-width: 360px;
+  margin-bottom: 24px;
+  color: #bfc2b6;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.completion-score {
+  display: grid;
+  width: min(100%, 260px);
+  gap: 8px;
+  padding: 16px 12px;
+  border-top: 1px solid rgb(198 168 121 / 30%);
+  border-bottom: 1px solid rgb(198 168 121 / 30%);
+}
+
+.completion-score span {
+  color: #b6ad9c;
+  font-size: 9px;
+  letter-spacing: 0.24em;
+}
+
+.completion-score strong {
+  color: #e4d3b1;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(28px, 6vw, 38px);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.completion-summary {
+  margin: 17px 0 25px;
+  color: #aeb2a6;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+}
+
 @keyframes key-glimmer {
   0%, 100% { opacity: 0.66; scale: 0.96; }
   50% { opacity: 1; scale: 1.08; }

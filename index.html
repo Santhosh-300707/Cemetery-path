@@ -123,7 +123,7 @@
               <h2 id="level-title">THE GATE</h2>
             </div>
             <div class="game-hud__actions">
-              <span class="phase-badge">PHASE 9</span>
+              <span class="phase-badge">PHASE 10</span>
               <button
                 class="pause-button"
                 id="pause-button"
@@ -179,7 +179,7 @@
             class="game-arena"
             id="game-arena"
             role="application"
-            aria-label="The Gate cemetery. Move with WASD or the arrow keys, collect keys and hidden treasure, and avoid ghosts."
+            aria-label="The Gate cemetery. Move with WASD or the arrow keys, collect three keys to escape, find hidden treasure, and avoid ghosts."
             aria-describedby="movement-instructions game-status"
             tabindex="0"
           >
@@ -285,7 +285,7 @@
             <span class="instructions-label">TO MOVE</span>
           </p>
           <p class="game-status" id="game-status" role="status" aria-live="polite">
-            Follow the path, collect keys, search for treasure, and avoid ghosts.
+            Find 3 keys to escape. Search for treasure and avoid ghosts.
           </p>
         </div>
         <div
@@ -329,6 +329,32 @@
           </button>
           <button class="back-button game-over-back" id="title-button" type="button">
             RETURN TO TITLE
+          </button>
+        </div>
+      </section>
+
+      <section
+        class="screen screen--level-complete"
+        id="level-complete-screen"
+        aria-labelledby="level-complete-title"
+        hidden
+      >
+        <div class="completion-card">
+          <p class="eyebrow">THE GATE REMEMBERS YOUR NAME</p>
+          <h2 id="level-complete-title">LEVEL ONE <span>COMPLETE</span></h2>
+          <p class="completion-copy">
+            The three keys turn. The cemetery releases its hold—for now.
+          </p>
+          <div class="completion-score">
+            <span>FINAL SCORE</span>
+            <strong id="completion-score">0</strong>
+          </div>
+          <p class="completion-summary" id="completion-summary">
+            KEYS · 3 / 3 <span aria-hidden="true">·</span> CACHES · 0 / 2
+          </p>
+          <button class="button button--start" id="next-level-button" type="button">
+            <span>NEXT LEVEL</span>
+            <span class="button__arrow" aria-hidden="true">→</span>
           </button>
         </div>
       </section>
