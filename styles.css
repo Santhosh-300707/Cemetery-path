@@ -209,6 +209,25 @@ a:focus-visible {
   color: var(--accent);
 }
 
+.sound-toggle {
+  padding: 8px 10px;
+  border: 1px solid rgb(198 168 121 / 38%);
+  background: rgb(10 15 14 / 65%);
+  color: #bfc1b7;
+  cursor: pointer;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  transition: color 180ms ease, border-color 180ms ease, background 180ms ease;
+}
+
+.sound-toggle:hover,
+.sound-toggle[aria-pressed="true"] {
+  border-color: #c6a879;
+  background: rgb(198 168 121 / 10%);
+  color: #e8d5b4;
+}
+
 .topbar__note,
 .footer {
   color: #a9ada4;
@@ -1110,10 +1129,14 @@ h2 span {
 @media (max-width: 600px) {
   .topbar {
     padding-top: 22px;
+    flex-wrap: wrap;
+    gap: 12px;
   }
 
   .topbar__note {
-    max-width: 110px;
+    flex-basis: 100%;
+    max-width: none;
+    order: 3;
     text-align: right;
     line-height: 1.6;
   }

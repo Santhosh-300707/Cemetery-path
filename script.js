@@ -17,6 +17,8 @@ const healthFill = document.querySelector("#health-fill");
 const healthValue = document.querySelector("#health-value");
 const livesDisplay = document.querySelector("#lives-display");
 const finalLives = document.querySelector("#final-lives");
+const soundToggle = document.querySelector("#sound-toggle");
+const audioStatus = document.querySelector("#audio-status");
 const announcement = document.querySelector("#screen-announcement");
 const movementKeys = new Set();
 const movementSpeed = 220;
@@ -41,6 +43,16 @@ let nextImpactAt = 0;
 let stunnedUntil = 0;
 let health = 100;
 let lives = startingLives;
+let audioContext = null;
+let masterGain = null;
+let ambientGain = null;
+let noiseBuffer = null;
+let ambientNoteTimer = 0;
+let ambientNoteIndex = 0;
+let lastFootstepAt = 0;
+let nextGhostSoundAt = 0;
+let soundEnabled = false;
+let audioPreferenceChosen = false;
 
 function showScreen(screenToShow, screenToHide, announcementText) {
   screenToHide.hidden = true;
@@ -66,6 +78,222 @@ function updateVitals() {
     heart.textContent = stillAlive ? "♥" : "♡";
     heart.classList.toggle("life-icon--lost", !stillAlive);
   });
+}
+
+function createAudioScene() {
+  const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextConstructor) {
+    audioStatus.textContent = "Game audio is not supported by this browser.";
+    return false;
+  }
+
+  audioContext = new AudioContextConstructor();
+  masterGain = audioContext.createGain();
+  masterGain.gain.value = 0;
+  masterGain.connect(audioContext.destination);
+
+  ambientGain = audioContext.createGain();
+  ambientGain.gain.value = 0.26;
+  ambientGain.connect(masterGain);
+
+  const droneFilter = audioContext.createBiquadFilter();
+  droneFilter.type = "lowpass";
+  droneFilter.frequency.value = 260;
+  droneFilter.connect(ambientGain);
+
+  [55, 55.7, 82.41].forEach((frequency, index) => {
+    const oscillator = audioContext.createOscillator();
+    const layerGain = audioContext.createGain();
+    oscillator.type = index === 2 ? "sine" : "triangle";
+    oscillator.frequency.value = frequency;
+    layerGain.gain.value = [0.16, 0.1, 0.035][index];
+    oscillator.connect(layerGain);
+    layerGain.connect(droneFilter);
+    oscillator.start();
+  });
+
+  const bufferLength = audioContext.sampleRate * 2;
+  noiseBuffer = audioContext.createBuffer(1, bufferLength, audioContext.sampleRate);
+  const noiseData = noiseBuffer.getChannelData(0);
+  for (let index = 0; index < bufferLength; index += 1) {
+    noiseData[index] = Math.random() * 2 - 1;
+  }
+
+  const wind = audioContext.createBufferSource();
+  const windFilter = audioContext.createBiquadFilter();
+  const windGain = audioContext.createGain();
+  wind.buffer = noiseBuffer;
+  wind.loop = true;
+  windFilter.type = "lowpass";
+  windFilter.frequency.value = 420;
+  windGain.gain.value = 0.045;
+  wind.connect(windFilter);
+  windFilter.connect(windGain);
+  windGain.connect(ambientGain);
+  wind.start();
+
+  const pulse = audioContext.createOscillator();
+  const pulseDepth = audioContext.createGain();
+  pulse.frequency.value = 0.075;
+  pulseDepth.gain.value = 0.035;
+  pulse.connect(pulseDepth);
+  pulseDepth.connect(ambientGain.gain);
+  pulse.start();
+
+  return true;
+}
+
+function updateSoundToggle() {
+  soundToggle.textContent = soundEnabled ? "SOUND ON" : "SOUND OFF";
+  soundToggle.setAttribute("aria-pressed", String(soundEnabled));
+}
+
+function playAmbientNote() {
+  if (!soundEnabled || !audioContext || audioContext.state !== "running") {
+    return;
+  }
+
+  const notes = [110, 130.81, 98, 146.83];
+  const now = audioContext.currentTime;
+  const note = audioContext.createOscillator();
+  const envelope = audioContext.createGain();
+  note.type = "sine";
+  note.frequency.setValueAtTime(notes[ambientNoteIndex % notes.length], now);
+  note.frequency.linearRampToValueAtTime(notes[ambientNoteIndex % notes.length] * 0.997, now + 4.8);
+  envelope.gain.setValueAtTime(0.0001, now);
+  envelope.gain.linearRampToValueAtTime(0.14, now + 1.1);
+  envelope.gain.exponentialRampToValueAtTime(0.0001, now + 5);
+  note.connect(envelope);
+  envelope.connect(ambientGain);
+  note.start(now);
+  note.stop(now + 5.1);
+  ambientNoteIndex += 1;
+}
+
+async function enableSound() {
+  try {
+    if (!audioContext && !createAudioScene()) {
+      return false;
+    }
+
+    await audioContext.resume();
+    soundEnabled = true;
+    masterGain.gain.setTargetAtTime(0.72, audioContext.currentTime, 0.15);
+    updateSoundToggle();
+    audioStatus.textContent = "Spooky background music and game sounds are on.";
+    playAmbientNote();
+    if (!ambientNoteTimer) {
+      ambientNoteTimer = window.setInterval(playAmbientNote, 6200);
+    }
+    return true;
+  } catch (error) {
+    soundEnabled = false;
+    updateSoundToggle();
+    audioStatus.textContent = "Game audio could not be started. Try the sound button again.";
+    console.error("Cemetery Path could not start audio.", error);
+    return false;
+  }
+}
+
+function disableSound() {
+  soundEnabled = false;
+  if (audioContext && masterGain) {
+    masterGain.gain.setTargetAtTime(0, audioContext.currentTime, 0.08);
+  }
+  if (ambientNoteTimer) {
+    window.clearInterval(ambientNoteTimer);
+    ambientNoteTimer = 0;
+  }
+  updateSoundToggle();
+  audioStatus.textContent = "Game sound is off.";
+}
+
+async function toggleSound() {
+  audioPreferenceChosen = true;
+  if (soundEnabled) {
+    disableSound();
+    return;
+  }
+  await enableSound();
+}
+
+function playFootstep() {
+  if (!soundEnabled || !audioContext || !noiseBuffer || audioContext.state !== "running") {
+    return;
+  }
+
+  const now = audioContext.currentTime;
+  const thud = audioContext.createOscillator();
+  const thudGain = audioContext.createGain();
+  thud.type = "triangle";
+  thud.frequency.setValueAtTime(92 + Math.random() * 16, now);
+  thud.frequency.exponentialRampToValueAtTime(42, now + 0.12);
+  thudGain.gain.setValueAtTime(0.0001, now);
+  thudGain.gain.exponentialRampToValueAtTime(0.13, now + 0.012);
+  thudGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+  thud.connect(thudGain);
+  thudGain.connect(masterGain);
+  thud.start(now);
+  thud.stop(now + 0.15);
+
+  const grit = audioContext.createBufferSource();
+  const gritFilter = audioContext.createBiquadFilter();
+  const gritGain = audioContext.createGain();
+  grit.buffer = noiseBuffer;
+  gritFilter.type = "lowpass";
+  gritFilter.frequency.value = 520;
+  gritGain.gain.setValueAtTime(0.0001, now);
+  gritGain.gain.exponentialRampToValueAtTime(0.08, now + 0.01);
+  gritGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+  grit.connect(gritFilter);
+  gritFilter.connect(gritGain);
+  gritGain.connect(masterGain);
+  grit.start(now);
+  grit.stop(now + 0.12);
+}
+
+function playGhostSound(timestamp) {
+  if (!soundEnabled || !audioContext || audioContext.state !== "running") {
+    return;
+  }
+
+  const now = audioContext.currentTime;
+  const wail = audioContext.createOscillator();
+  const wailFilter = audioContext.createBiquadFilter();
+  const wailGain = audioContext.createGain();
+  wail.type = "sawtooth";
+  wail.frequency.setValueAtTime(520, now);
+  wail.frequency.exponentialRampToValueAtTime(150, now + 1.15);
+  wailFilter.type = "lowpass";
+  wailFilter.frequency.setValueAtTime(900, now);
+  wailFilter.frequency.exponentialRampToValueAtTime(260, now + 1.2);
+  wailGain.gain.setValueAtTime(0.0001, now);
+  wailGain.gain.linearRampToValueAtTime(0.11, now + 0.12);
+  wailGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.25);
+  wail.connect(wailFilter);
+  wailFilter.connect(wailGain);
+  wailGain.connect(masterGain);
+  wail.start(now);
+  wail.stop(now + 1.3);
+  nextGhostSoundAt = timestamp + 6500;
+}
+
+function playNearbyGhostSound(timestamp) {
+  if (!soundEnabled || timestamp < nextGhostSoundAt) {
+    return;
+  }
+
+  const closestGhost = ghostZones.reduce((closest, zone) => {
+    const distance = Math.hypot(
+      playerX - zone.x * gameArena.clientWidth,
+      playerY - zone.y * gameArena.clientHeight,
+    );
+    return Math.min(closest, distance);
+  }, Infinity);
+
+  if (closestGhost < 160) {
+    playGhostSound(timestamp);
+  }
 }
 
 function setPlayerPosition(x, y) {
@@ -161,6 +389,7 @@ function handleGhostCollisions(timestamp) {
   for (const zone of ghostZones) {
     const distance = Math.hypot(playerX - zone.x * gameArena.clientWidth, playerY - zone.y * gameArena.clientHeight);
     if (distance < 36) {
+      playGhostSound(timestamp);
       returnToCheckpoint("A ghost caught you.", timestamp);
       return true;
     }
@@ -176,6 +405,7 @@ function updatePlayer(timestamp) {
   }
 
   updateEnvironment(timestamp);
+  playNearbyGhostSound(timestamp);
   const elapsed = previousFrameTime
     ? Math.min((timestamp - previousFrameTime) / 1000, 0.05)
     : 0;
@@ -193,6 +423,12 @@ function updatePlayer(timestamp) {
     playerX += horizontal * movementSpeed * elapsed;
     playerY += vertical * movementSpeed * elapsed;
     keepPlayerInBounds();
+    if (timestamp - lastFootstepAt >= 390) {
+      playFootstep();
+      lastFootstepAt = timestamp;
+    }
+  } else {
+    lastFootstepAt = 0;
   }
 
   if (!handleGhostCollisions(timestamp)) {
@@ -227,6 +463,7 @@ function startMovement() {
   offPathSince = 0;
   nextImpactAt = 0;
   stunnedUntil = 0;
+  lastFootstepAt = 0;
   setGameStatus("Follow the shifting path. Avoid the drifting ghosts.");
   placePlayerAtCenter();
   movementKeys.clear();
@@ -244,6 +481,7 @@ function stopMovement() {
   shiftingPath.style.transform = "translateX(0)";
   gameArena.style.setProperty("--path-shift", "0px");
   previousFrameTime = 0;
+  lastFootstepAt = 0;
   gameStartedAt = 0;
   cancelAnimationFrame(animationFrameId);
   animationFrameId = 0;
@@ -259,10 +497,15 @@ function restartRun() {
 
 updateVitals();
 
-startButton.addEventListener("click", () => {
+startButton.addEventListener("click", async () => {
   showScreen(chapterScreen, titleScreen, "Chapter selection. Three chapters.");
   backButton.focus();
+  if (!audioPreferenceChosen) {
+    await enableSound();
+  }
 });
+
+soundToggle.addEventListener("click", toggleSound);
 
 backButton.addEventListener("click", () => {
   showScreen(titleScreen, chapterScreen, "Cemetery Path title screen.");
