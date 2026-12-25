@@ -730,6 +730,7 @@ h2 span {
   border-radius: 50%;
   background: linear-gradient(90deg, transparent, rgb(178 175 194 / 45%) 25% 70%, transparent);
   content: "";
+  animation: wraith-tail 850ms ease-in-out infinite alternate;
 }
 
 .game-fog {
@@ -948,6 +949,11 @@ h2 span {
 @keyframes wraith-drift {
   from { translate: 0 4px; }
   to { translate: 0 -7px; }
+}
+
+@keyframes wraith-tail {
+  from { transform: translateX(-2px) scaleX(0.82); opacity: 0.45; }
+  to { transform: translateX(2px) scaleX(1.08); opacity: 0.9; }
 }
 
 @keyframes hit-flash {

@@ -12,8 +12,11 @@ const gameStatus = document.querySelector("#game-status");
 const announcement = document.querySelector("#screen-announcement");
 const movementKeys = new Set();
 const movementSpeed = 220;
-const ghostZones = Array.from(document.querySelectorAll(".ghost-zone"), (element) => ({
+const ghostZones = Array.from(document.querySelectorAll(".ghost-zone"), (element, index) => ({
   element,
+  baseX: Number(element.dataset.x),
+  baseY: Number(element.dataset.y),
+  phase: index * 2.1,
   x: Number(element.dataset.x),
   y: Number(element.dataset.y),
 }));
@@ -73,6 +76,8 @@ function updateEnvironment(timestamp) {
   gameArena.style.setProperty("--path-shift", `${pathShift}px`);
 
   for (const zone of ghostZones) {
+    zone.x = zone.baseX + Math.sin(elapsed * 0.7 + zone.phase) * 0.018;
+    zone.y = zone.baseY + Math.cos(elapsed * 0.9 + zone.phase) * 0.012;
     zone.element.style.left = `${width * zone.x}px`;
     zone.element.style.top = `${height * zone.y}px`;
   }
@@ -149,7 +154,7 @@ function updatePlayer(timestamp) {
     if (isPlayerOnPath()) {
       offPathSince = 0;
       if (gameStatus.textContent.startsWith("The path is shifting")) {
-        setGameStatus("Follow the shifting path. Avoid the ghost zones.");
+        setGameStatus("Follow the shifting path. Avoid the drifting ghosts.");
       }
     } else {
       if (!offPathSince) {
@@ -173,7 +178,7 @@ function startMovement() {
   offPathSince = 0;
   nextImpactAt = 0;
   stunnedUntil = 0;
-  setGameStatus("Follow the shifting path. Avoid the ghost zones.");
+  setGameStatus("Follow the shifting path. Avoid the drifting ghosts.");
   placePlayerAtCenter();
   movementKeys.clear();
   previousFrameTime = 0;
