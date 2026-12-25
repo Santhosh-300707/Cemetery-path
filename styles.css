@@ -2489,3 +2489,30 @@ h2 span {
     opacity: 0;
   }
 }
+
+/* Phase 20: Level Selection Screen Unique Horror Card Designs */
+.chapter-card--level-1 {
+  background:
+    radial-gradient(circle at 88% 22%, rgb(217 167 106 / 18%), transparent 44%),
+    linear-gradient(135deg, rgb(18 22 28 / 92%) 0%, rgb(11 13 18 / 96%) 100%);
+  border-color: rgb(217 167 106 / 32%);
+}
+
+.chapter-card--level-2 {
+  background:
+    radial-gradient(circle at 88% 22%, rgb(208 78 68 / 20%), transparent 44%),
+    linear-gradient(135deg, rgb(28 14 18 / 92%) 0%, rgb(12 10 14 / 96%) 100%);
+  border-color: rgb(208 78 68 / 32%);
+}
+
+.chapter-card--level-3 {
+  background:
+    radial-gradient(circle at 88% 22%, rgb(132 184 238 / 22%), transparent 44%),
+    linear-gradient(135deg, rgb(12 20 32 / 92%) 0%, rgb(8 11 18 / 96%) 100%);
+  border-color: rgb(132 184 238 / 32%);
+}
+
+.chapter-card--open:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgb(0 0 0 / 55%);
+}
