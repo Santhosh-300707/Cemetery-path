@@ -6,6 +6,16 @@ const backButton = document.querySelector("#back-button");
 const enterLevelButton = document.querySelector("#enter-level");
 const enterLevelTwoButton = document.querySelector("#enter-level-2");
 const enterLevelThreeButton = document.querySelector("#chapter-three-card");
+const settingsButton = document.querySelector("#settings-button");
+const settingsScreen = document.querySelector("#settings-screen");
+const settingsBackButton = document.querySelector("#settings-back-button");
+const settingMusicToggle = document.querySelector("#setting-music-toggle");
+const settingMusicVolume = document.querySelector("#setting-music-volume");
+const settingMusicVolumeValue = document.querySelector("#setting-music-volume-value");
+const settingSfxToggle = document.querySelector("#setting-sfx-toggle");
+const settingSfxVolume = document.querySelector("#setting-sfx-volume");
+const settingSfxVolumeValue = document.querySelector("#setting-sfx-volume-value");
+const settingFullscreenToggle = document.querySelector("#setting-fullscreen-toggle");
 const continueGameButton = document.querySelector("#continue-game-button");
 const chapterOneStatus = document.querySelector("#chapter-one-status");
 const chapterTwoStatus = document.querySelector("#chapter-two-status");
@@ -190,6 +200,8 @@ let isPaused = false;
 let pausedAt = 0;
 let audioContext = null;
 let masterGain = null;
+let ambientGain = null;
+let sfxGain = null;
 let ambientGain = null;
 let noiseBuffer = null;
 let ambientNoteTimer = 0;
@@ -689,8 +701,12 @@ function createAudioScene() {
   masterGain.connect(audioContext.destination);
 
   ambientGain = audioContext.createGain();
-  ambientGain.gain.value = 0.26;
+  ambientGain.gain.value = gameSettings.musicEnabled ? (gameSettings.musicVolume / 100) * 0.35 : 0;
   ambientGain.connect(masterGain);
+
+  sfxGain = audioContext.createGain();
+  sfxGain.gain.value = gameSettings.sfxEnabled ? gameSettings.sfxVolume / 100 : 0;
+  sfxGain.connect(masterGain);
 
   const droneFilter = audioContext.createBiquadFilter();
   droneFilter.type = "lowpass";
@@ -828,7 +844,7 @@ function playFootstep() {
   thudGain.gain.exponentialRampToValueAtTime(0.13, now + 0.012);
   thudGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
   thud.connect(thudGain);
-  thudGain.connect(masterGain);
+  thudGain.connect(sfxGain || masterGain);
   thud.start(now);
   thud.stop(now + 0.15);
 
@@ -843,7 +859,7 @@ function playFootstep() {
   gritGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
   grit.connect(gritFilter);
   gritFilter.connect(gritGain);
-  gritGain.connect(masterGain);
+  gritGain.connect(sfxGain || masterGain);
   grit.start(now);
   grit.stop(now + 0.12);
 }
@@ -868,7 +884,7 @@ function playGhostSound(timestamp) {
   wailGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.25);
   wail.connect(wailFilter);
   wailFilter.connect(wailGain);
-  wailGain.connect(masterGain);
+  wailGain.connect(sfxGain || masterGain);
   wail.start(now);
   wail.stop(now + 1.3);
   nextGhostSoundAt = timestamp + 6500;
@@ -1461,3 +1477,116 @@ window.addEventListener("keyup", (event) => {
 
 window.addEventListener("blur", () => movementKeys.clear());
 window.addEventListener("resize", keepPlayerInBounds);
+
+/* Phase 18: Settings Menu */
+const SETTINGS_STORAGE_KEY = "cemetery-path-settings";
+let gameSettings = loadSettings();
+
+function loadSettings() {
+  try {
+    const raw = window.localStorage.getItem(SETTINGS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        musicEnabled: parsed.musicEnabled !== false,
+        musicVolume: Number.isFinite(parsed.musicVolume) ? parsed.musicVolume : 70,
+        sfxEnabled: parsed.sfxEnabled !== false,
+        sfxVolume: Number.isFinite(parsed.sfxVolume) ? parsed.sfxVolume : 80,
+      };
+    }
+  } catch {
+    // Ignore storage errors in restricted contexts.
+  }
+  return {
+    musicEnabled: true,
+    musicVolume: 70,
+    sfxEnabled: true,
+    sfxVolume: 80,
+  };
+}
+
+function saveSettings() {
+  try {
+    window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(gameSettings));
+  } catch {
+    // Ignore storage errors in restricted contexts.
+  }
+}
+
+function applyAudioSettings() {
+  if (audioContext && ambientGain) {
+    const musicTarget = gameSettings.musicEnabled ? (gameSettings.musicVolume / 100) * 0.35 : 0;
+    ambientGain.gain.setTargetAtTime(musicTarget, audioContext.currentTime, 0.08);
+  }
+  if (audioContext && sfxGain) {
+    const sfxTarget = gameSettings.sfxEnabled ? gameSettings.sfxVolume / 100 : 0;
+    sfxGain.gain.setTargetAtTime(sfxTarget, audioContext.currentTime, 0.05);
+  }
+}
+
+function syncSettingsUI() {
+  if (settingMusicToggle) settingMusicToggle.checked = gameSettings.musicEnabled;
+  if (settingMusicVolume) settingMusicVolume.value = String(gameSettings.musicVolume);
+  if (settingMusicVolumeValue) settingMusicVolumeValue.textContent = `${gameSettings.musicVolume}%`;
+  if (settingSfxToggle) settingSfxToggle.checked = gameSettings.sfxEnabled;
+  if (settingSfxVolume) settingSfxVolume.value = String(gameSettings.sfxVolume);
+  if (settingSfxVolumeValue) settingSfxVolumeValue.textContent = `${gameSettings.sfxVolume}%`;
+  if (settingFullscreenToggle) settingFullscreenToggle.checked = Boolean(document.fullscreenElement);
+}
+
+syncSettingsUI();
+
+settingsButton?.addEventListener("click", () => {
+  syncSettingsUI();
+  showScreen(settingsScreen, titleScreen, "Game settings opened.");
+  settingsBackButton?.focus();
+});
+
+settingsBackButton?.addEventListener("click", () => {
+  showScreen(titleScreen, settingsScreen, "Returned to title screen.");
+  settingsButton?.focus();
+});
+
+settingMusicToggle?.addEventListener("change", () => {
+  gameSettings.musicEnabled = settingMusicToggle.checked;
+  saveSettings();
+  applyAudioSettings();
+});
+
+settingMusicVolume?.addEventListener("input", () => {
+  gameSettings.musicVolume = Number(settingMusicVolume.value);
+  if (settingMusicVolumeValue) settingMusicVolumeValue.textContent = `${gameSettings.musicVolume}%`;
+  saveSettings();
+  applyAudioSettings();
+});
+
+settingSfxToggle?.addEventListener("change", () => {
+  gameSettings.sfxEnabled = settingSfxToggle.checked;
+  saveSettings();
+  applyAudioSettings();
+});
+
+settingSfxVolume?.addEventListener("input", () => {
+  gameSettings.sfxVolume = Number(settingSfxVolume.value);
+  if (settingSfxVolumeValue) settingSfxVolumeValue.textContent = `${gameSettings.sfxVolume}%`;
+  saveSettings();
+  applyAudioSettings();
+});
+
+settingFullscreenToggle?.addEventListener("change", async () => {
+  try {
+    if (settingFullscreenToggle.checked && !document.fullscreenElement) {
+      await document.documentElement.requestFullscreen();
+    } else if (!settingFullscreenToggle.checked && document.fullscreenElement) {
+      await document.exitFullscreen();
+    }
+  } catch {
+    settingFullscreenToggle.checked = Boolean(document.fullscreenElement);
+  }
+});
+
+document.addEventListener("fullscreenchange", () => {
+  if (settingFullscreenToggle) {
+    settingFullscreenToggle.checked = Boolean(document.fullscreenElement);
+  }
+});

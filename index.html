@@ -64,9 +64,49 @@
             <span>CONTINUE GAME</span>
             <span class="button__arrow" aria-hidden="true">→</span>
           </button>
+          <button class="button button--ghost" id="settings-button" type="button">
+            <span>SETTINGS</span>
+          </button>
           <p class="chapter-count">THREE CHAPTERS. ONE WAY OUT.</p>
         </div>
         <p class="screen-caption">THE OLD GROUNDS · EST. 1891</p>
+      </section>
+
+      <section
+        class="screen screen--settings"
+        id="settings-screen"
+        aria-labelledby="settings-title"
+        hidden
+      >
+        <div class="panel panel--chapters">
+          <button class="back-button" id="settings-back-button" type="button">
+            <span aria-hidden="true">←</span> BACK
+          </button>
+          <p class="eyebrow">AUDIO & DISPLAY</p>
+          <h2 id="settings-title">GAME <span>SETTINGS</span></h2>
+          <div class="settings-list">
+            <label class="setting-row">
+              <span class="setting-row__label">Background Music</span>
+              <input type="checkbox" id="setting-music-toggle" checked />
+            </label>
+            <label class="setting-row">
+              <span class="setting-row__label">Music Volume <span id="setting-music-volume-value">70%</span></span>
+              <input type="range" id="setting-music-volume" min="0" max="100" value="70" />
+            </label>
+            <label class="setting-row">
+              <span class="setting-row__label">Sound Effects</span>
+              <input type="checkbox" id="setting-sfx-toggle" checked />
+            </label>
+            <label class="setting-row">
+              <span class="setting-row__label">SFX Volume <span id="setting-sfx-volume-value">80%</span></span>
+              <input type="range" id="setting-sfx-volume" min="0" max="100" value="80" />
+            </label>
+            <label class="setting-row">
+              <span class="setting-row__label">Fullscreen</span>
+              <input type="checkbox" id="setting-fullscreen-toggle" />
+            </label>
+          </div>
+        </div>
       </section>
 
       <section

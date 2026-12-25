@@ -2320,3 +2320,42 @@ h2 span {
     opacity: 1;
   }
 }
+
+/* Phase 18: Settings Menu */
+.settings-list {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 1.5rem;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.95rem 1.1rem;
+  border: 1px solid rgb(232 223 207 / 14%);
+  border-radius: 10px;
+  background: rgb(11 13 18 / 72%);
+  cursor: pointer;
+}
+
+.setting-row__label {
+  font-size: 0.92rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e8dfcf;
+}
+
+.setting-row input[type="checkbox"] {
+  width: 1.2rem;
+  height: 1.2rem;
+  accent-color: #d96b52;
+  cursor: pointer;
+}
+
+.setting-row input[type="range"] {
+  width: 150px;
+  accent-color: #d96b52;
+  cursor: pointer;
+}
