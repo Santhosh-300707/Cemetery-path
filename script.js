@@ -7,6 +7,11 @@ const enterLevelButton = document.querySelector("#enter-level");
 const enterLevelTwoButton = document.querySelector("#enter-level-2");
 const enterLevelThreeButton = document.querySelector("#chapter-three-card");
 const settingsButton = document.querySelector("#settings-button");
+const victoryScreen = document.querySelector("#victory-screen");
+const victoryScore = document.querySelector("#victory-score");
+const victoryLevels = document.querySelector("#victory-levels");
+const victoryPlayAgainButton = document.querySelector("#victory-play-again");
+const victoryMainMenuButton = document.querySelector("#victory-main-menu");
 const settingsScreen = document.querySelector("#settings-screen");
 const settingsBackButton = document.querySelector("#settings-back-button");
 const settingMusicToggle = document.querySelector("#setting-music-toggle");
@@ -673,6 +678,20 @@ function completeCurrentLevel() {
   markLevelCompleted(currentLevel);
   levelCompleted = true;
   gameArena.classList.remove("game-arena--boss-active");
+  stopMovement();
+
+  if (currentLevel === 3 && victoryScreen) {
+    if (victoryScore) victoryScore.textContent = score.toLocaleString();
+    if (victoryLevels) victoryLevels.textContent = `${gameProgress.completedLevels.length} / 3`;
+    showScreen(
+      victoryScreen,
+      gameScreen,
+      `You survived! All 3 levels completed. Final score: ${score.toLocaleString()} points.`,
+    );
+    victoryPlayAgainButton?.focus();
+    return;
+  }
+
   completionScore.textContent = score.toLocaleString();
   completionEyebrow.textContent = levelConfigs[currentLevel].completionEyebrow;
   completionLevelLabel.textContent = levelConfigs[currentLevel].completionTitle;
@@ -1589,4 +1608,14 @@ document.addEventListener("fullscreenchange", () => {
   if (settingFullscreenToggle) {
     settingFullscreenToggle.checked = Boolean(document.fullscreenElement);
   }
+});
+
+/* Phase 19: Victory Screen Actions */
+victoryPlayAgainButton?.addEventListener("click", () => {
+  enterLevel(1);
+});
+
+victoryMainMenuButton?.addEventListener("click", () => {
+  showScreen(titleScreen, victoryScreen, "Returned to main menu.");
+  startButton?.focus();
 });

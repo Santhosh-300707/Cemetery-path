@@ -2359,3 +2359,133 @@ h2 span {
   accent-color: #d96b52;
   cursor: pointer;
 }
+
+/* Phase 19: Professional Victory Screen */
+.screen--victory {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 24%, rgb(255 214 142 / 22%), transparent 46%),
+    radial-gradient(circle at 20% 80%, rgb(138 62 48 / 26%), transparent 48%),
+    linear-gradient(180deg, #090c14 0%, #16141c 52%, #0c0e13 100%);
+}
+
+.victory-panel {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  border-color: rgb(255 216 146 / 34%);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 75%), 0 0 42px rgb(255 204 128 / 16%);
+  animation: victory-panel-enter 700ms ease-out both;
+}
+
+.victory-title {
+  margin: 0.4rem 0 0.8rem;
+  font-size: clamp(2rem, 5vw, 3.1rem);
+  letter-spacing: 0.14em;
+  color: #ffe2ad;
+  text-shadow: 0 0 22px rgb(255 206 122 / 55%);
+  animation: victory-title-glow 3s ease-in-out infinite alternate;
+}
+
+.victory-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin: 1.5rem 0;
+}
+
+.victory-stat {
+  padding: 0.9rem 1rem;
+  border: 1px solid rgb(232 223 207 / 16%);
+  border-radius: 10px;
+  background: rgb(10 12 18 / 72%);
+}
+
+.victory-stat__label {
+  display: block;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: #a9a296;
+}
+
+.victory-stat__value {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #f6e7cb;
+}
+
+.victory-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.9rem;
+  margin-top: 1.2rem;
+}
+
+.victory-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.victory-particle {
+  position: absolute;
+  bottom: -14px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgb(255 224 156 / 75%);
+  box-shadow: 0 0 12px rgb(255 208 128 / 70%);
+  animation: victory-ember-rise 8s linear infinite;
+}
+
+.victory-particle:nth-child(1) { left: 10%; animation-duration: 7.4s; animation-delay: 0s; }
+.victory-particle:nth-child(2) { left: 22%; animation-duration: 9.2s; animation-delay: -2.2s; width: 4px; height: 4px; }
+.victory-particle:nth-child(3) { left: 36%; animation-duration: 6.8s; animation-delay: -4.1s; }
+.victory-particle:nth-child(4) { left: 49%; animation-duration: 8.6s; animation-delay: -1.3s; width: 5px; height: 5px; }
+.victory-particle:nth-child(5) { left: 62%; animation-duration: 7.9s; animation-delay: -3.5s; }
+.victory-particle:nth-child(6) { left: 74%; animation-duration: 9.8s; animation-delay: -5.2s; width: 4px; height: 4px; }
+.victory-particle:nth-child(7) { left: 85%; animation-duration: 7.1s; animation-delay: -2.8s; }
+.victory-particle:nth-child(8) { left: 93%; animation-duration: 8.4s; animation-delay: -0.9s; width: 5px; height: 5px; }
+
+@keyframes victory-panel-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes victory-title-glow {
+  0% {
+    text-shadow: 0 0 16px rgb(255 206 122 / 42%);
+  }
+  100% {
+    text-shadow: 0 0 30px rgb(255 220 148 / 82%);
+  }
+}
+
+@keyframes victory-ember-rise {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.7);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.85;
+  }
+  82% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(-100vh) translateX(22px) scale(1.2);
+    opacity: 0;
+  }
+}

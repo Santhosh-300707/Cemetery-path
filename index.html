@@ -655,6 +655,49 @@
       </footer>
       <p class="screen-reader-only" id="screen-announcement" aria-live="polite"></p>
       <p class="screen-reader-only" id="audio-status" aria-live="polite">Sound is off.</p>
+      <section
+        class="screen screen--victory"
+        id="victory-screen"
+        aria-labelledby="victory-title"
+        hidden
+      >
+        <div class="victory-particles" aria-hidden="true">
+          <span class="victory-particle"></span>
+          <span class="victory-particle"></span>
+          <span class="victory-particle"></span>
+          <span class="victory-particle"></span>
+          <span class="victory-particle"></span>
+          <span class="victory-particle"></span>
+          <span class="victory-particle"></span>
+          <span class="victory-particle"></span>
+        </div>
+        <div class="panel panel--chapters victory-panel">
+          <p class="eyebrow">DAWN BREAKS OVER THE GROUNDS</p>
+          <h2 class="victory-title" id="victory-title">YOU SURVIVED!</h2>
+          <p class="title-copy">
+            The gates stand open behind you. The cemetery releases its hold at last.
+          </p>
+          <div class="victory-stats">
+            <div class="victory-stat">
+              <span class="victory-stat__label">FINAL SCORE</span>
+              <span class="victory-stat__value" id="victory-score">0</span>
+            </div>
+            <div class="victory-stat">
+              <span class="victory-stat__label">COMPLETED LEVELS</span>
+              <span class="victory-stat__value" id="victory-levels">3 / 3</span>
+            </div>
+          </div>
+          <div class="victory-actions">
+            <button class="button button--start" id="victory-play-again" type="button">
+              <span>PLAY AGAIN</span>
+              <span class="button__arrow" aria-hidden="true">→</span>
+            </button>
+            <button class="button button--ghost" id="victory-main-menu" type="button">
+              <span>MAIN MENU</span>
+            </button>
+          </div>
+        </div>
+      </section>
     </main>
   </body>
 </html>
