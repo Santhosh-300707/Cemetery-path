@@ -977,7 +977,6 @@ function setPlayerPosition(x, y) {
   playerY = y;
   player.style.left = `${playerX}px`;
   player.style.top = `${playerY}px`;
-  player.classList.toggle("player--moving", moveX !== 0 || moveY !== 0);
   player.classList.toggle("player--scared", health <= 40 || timestamp < stunnedUntil);
   player.classList.toggle("player--invulnerable", timestamp < nextImpactAt);
 }
@@ -1433,7 +1432,11 @@ restartLevelButton.addEventListener("click", restartPausedRun);
 retryButton.addEventListener("click", restartRun);
 
 nextLevelButton.addEventListener("click", () => {
-  showScreen(chapterScreen, levelCompleteScreen, "Level one complete. Choose your next chapter.");
+  if (currentLevel < 3) {
+    enterLevel(currentLevel + 1);
+    return;
+  }
+  showScreen(chapterScreen, levelCompleteScreen, "Choose your next chapter.");
   enterLevelButton.focus();
 });
 
