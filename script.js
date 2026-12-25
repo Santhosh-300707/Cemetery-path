@@ -5,6 +5,7 @@ const startButton = document.querySelector("#start-button");
 const backButton = document.querySelector("#back-button");
 const enterLevelButton = document.querySelector("#enter-level");
 const enterLevelTwoButton = document.querySelector("#enter-level-2");
+const enterLevelThreeButton = document.querySelector("#chapter-three-card");
 const exitLevelButton = document.querySelector("#exit-level");
 const pauseButton = document.querySelector("#pause-button");
 const pauseMenu = document.querySelector("#pause-menu");
@@ -81,6 +82,20 @@ const levelConfigs = {
     shiftSpeed: 0.9,
     keyPositions: [[0.42, 0.77], [0.58, 0.77], [0.5, 0.9]],
     treasurePositions: [[0.4, 0.89], [0.6, 0.89]],
+  },
+  3: {
+    chapter: "CHAPTER 03",
+    title: "THE LAST LIGHT",
+    completionTitle: "LEVEL THREE",
+    completionEyebrow: "THE FOREST RELEASES ITS DEAD",
+    completionCopy: "Beyond the broken fences and moonlit pines, the last light still flickers.",
+    status: "Navigate the dark forest and abandoned cemetery. Collect 3 keys and avoid new spirits.",
+    arenaDescription: "The Last Light dark forest and abandoned cemetery. Move with WASD or the arrow keys, collect three keys, and avoid spooky trees, gravestones, broken fences, and forest spirits.",
+    pathWidth: 0.44,
+    shiftAmplitude: 0.06,
+    shiftSpeed: 1.15,
+    keyPositions: [[0.36, 0.68], [0.64, 0.74], [0.5, 0.91]],
+    treasurePositions: [[0.34, 0.88], [0.66, 0.88]],
   },
 };
 const ghostZones = Array.from(document.querySelectorAll(".ghost-zone"), (element, index) => ({
@@ -266,6 +281,7 @@ function configureLevel(level) {
   levelTitle.textContent = config.title;
   gameArena.setAttribute("aria-label", config.arenaDescription);
   gameArena.classList.toggle("game-arena--level-two", level === 2);
+  gameArena.classList.toggle("game-arena--level-three", level === 3);
   activeGhostZones = ghostZones.filter((zone) => zone.level === level);
   activeObstacles = obstacles.filter((obstacle) => obstacle.level === level);
   activeSecretPassages = secretPassages.filter((passage) => passage.level === level);
@@ -550,6 +566,7 @@ function unlockLevelThree() {
   if (chapterThreeCard) {
     chapterThreeCard.classList.remove("chapter-card--sealed");
     chapterThreeCard.classList.add("chapter-card--open");
+    chapterThreeCard.disabled = false;
     chapterThreeCard.removeAttribute("aria-disabled");
   }
   if (chapterThreeStatus) {
@@ -1265,6 +1282,11 @@ function enterLevel(level) {
 
 enterLevelButton.addEventListener("click", () => enterLevel(1));
 enterLevelTwoButton.addEventListener("click", () => enterLevel(2));
+enterLevelThreeButton?.addEventListener("click", () => {
+  if (!enterLevelThreeButton.disabled) {
+    enterLevel(3);
+  }
+});
 
 exitLevelButton.addEventListener("click", () => {
   stopMovement();

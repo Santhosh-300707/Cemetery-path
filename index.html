@@ -94,9 +94,11 @@
               </div>
               <span class="chapter-card__status">ENTER</span>
             </button>
-            <article
+            <button
               class="chapter-card chapter-card--sealed"
               id="chapter-three-card"
+              type="button"
+              disabled
               aria-disabled="true"
             >
               <span class="chapter-card__number">03</span>
@@ -105,9 +107,9 @@
                 <p>Some secrets refuse to stay buried.</p>
               </div>
               <span class="chapter-card__status" id="chapter-three-status">SEALED</span>
-            </article>
+            </button>
           </div>
-          <p class="phase-note">PHASE 13 · TWO CHAPTERS OPEN</p>
+          <p class="phase-note">PHASE 14 · THE LAST LIGHT</p>
         </div>
       </section>
 
@@ -350,6 +352,94 @@
               data-period="4.2"
               data-behavior="blink"
               data-name="Blinking Shade"
+              aria-hidden="true"
+            >
+              <span class="ghost-zone__wraith"></span>
+            </div>
+            <div class="level-three-backdrop" aria-hidden="true">
+              <div class="level-three-moon"></div>
+              <div class="level-three-forest"></div>
+              <div class="level-three-fog"></div>
+            </div>
+            <div
+              class="level-obstacle level-obstacle--spooky-tree"
+              data-level="3"
+              data-x="0.33"
+              data-y="0.62"
+              data-radius="26"
+              data-motion="sway"
+              data-range-x="0.025"
+              data-range-y="0.01"
+              data-speed="1.1"
+              aria-hidden="true"
+            ></div>
+            <div
+              class="level-obstacle level-obstacle--gravestone"
+              data-level="3"
+              data-x="0.67"
+              data-y="0.65"
+              data-radius="24"
+              data-motion="none"
+              aria-hidden="true"
+            ></div>
+            <div
+              class="level-obstacle level-obstacle--broken-fence"
+              data-level="3"
+              data-x="0.50"
+              data-y="0.72"
+              data-radius="30"
+              data-motion="patrol"
+              data-range-x="0.11"
+              data-range-y="0"
+              data-speed="1.35"
+              aria-hidden="true"
+            ></div>
+            <div
+              class="level-obstacle level-obstacle--spooky-tree"
+              data-level="3"
+              data-x="0.41"
+              data-y="0.83"
+              data-radius="24"
+              data-motion="none"
+              aria-hidden="true"
+            ></div>
+            <div
+              class="ghost-zone ghost-zone--level-three ghost-zone--banshee"
+              data-level="3"
+              data-x="0.38"
+              data-y="0.68"
+              data-radius="24"
+              data-behavior="patrol"
+              data-range-x="0.14"
+              data-range-y="0.04"
+              data-speed="1.7"
+              data-name="Forest Banshee"
+              aria-hidden="true"
+            >
+              <span class="ghost-zone__wraith"></span>
+            </div>
+            <div
+              class="ghost-zone ghost-zone--level-three ghost-zone--hollow-shade"
+              data-level="3"
+              data-x="0.64"
+              data-y="0.74"
+              data-radius="24"
+              data-behavior="stalker"
+              data-name="Hollow Shade"
+              aria-hidden="true"
+            >
+              <span class="ghost-zone__wraith"></span>
+            </div>
+            <div
+              class="ghost-zone ghost-zone--level-three ghost-zone--forest-wisp"
+              data-level="3"
+              data-x="0.52"
+              data-y="0.59"
+              data-alt-x="0.34"
+              data-alt-y="0.80"
+              data-period="3.6"
+              data-behavior="blink"
+              data-name="Moonlit Wisp"
               aria-hidden="true"
             >
               <span class="ghost-zone__wraith"></span>
