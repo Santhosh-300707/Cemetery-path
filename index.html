@@ -94,16 +94,20 @@
               </div>
               <span class="chapter-card__status">ENTER</span>
             </button>
-            <article class="chapter-card chapter-card--sealed" aria-disabled="true">
+            <article
+              class="chapter-card chapter-card--sealed"
+              id="chapter-three-card"
+              aria-disabled="true"
+            >
               <span class="chapter-card__number">03</span>
               <div class="chapter-card__details">
                 <h3>The Last Light</h3>
                 <p>Some secrets refuse to stay buried.</p>
               </div>
-              <span class="chapter-card__status">SEALED</span>
+              <span class="chapter-card__status" id="chapter-three-status">SEALED</span>
             </article>
           </div>
-          <p class="phase-note">PHASE 12 · TWO CHAPTERS OPEN</p>
+          <p class="phase-note">PHASE 13 · TWO CHAPTERS OPEN</p>
         </div>
       </section>
 
@@ -123,7 +127,7 @@
               <h2 id="level-title">THE GATE</h2>
             </div>
             <div class="game-hud__actions">
-              <span class="phase-badge">PHASE 12</span>
+              <span class="phase-badge">PHASE 13</span>
               <button
                 class="pause-button"
                 id="pause-button"
@@ -367,6 +371,36 @@
               aria-hidden="true"
             >
               <span class="ghost-zone__wraith"></span>
+            </div>
+            <div class="level-boss" id="level-boss" role="group" aria-label="The Hollow Keeper">
+              <div class="level-boss__health">
+                <div class="level-boss__health-label">
+                  <span>THE HOLLOW KEEPER</span>
+                  <span id="boss-health-value">3 / 3</span>
+                </div>
+                <div
+                  class="level-boss__health-meter"
+                  id="boss-health-meter"
+                  role="meter"
+                  aria-label="Hollow Keeper health"
+                  aria-valuemin="0"
+                  aria-valuemax="3"
+                  aria-valuenow="3"
+                >
+                  <span class="level-boss__health-fill" id="boss-health-fill"></span>
+                </div>
+                <span class="level-boss__phase" id="boss-phase-label">DORMANT</span>
+              </div>
+              <div class="level-boss__wraith" aria-hidden="true">
+                <span class="level-boss__core"></span>
+              </div>
+            </div>
+            <div class="boss-attack-zone" id="boss-attack-zone" aria-hidden="true"></div>
+            <div class="boss-attack-wave" id="boss-attack-wave" aria-hidden="true">
+              <span class="boss-wave-hazard"></span>
+              <span class="boss-wave-hazard"></span>
+              <span class="boss-wave-hazard"></span>
+              <span class="boss-wave-hazard"></span>
             </div>
             <div class="game-fog game-fog--distant" aria-hidden="true"></div>
             <div class="game-fog game-fog--middle" aria-hidden="true"></div>

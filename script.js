@@ -17,6 +17,14 @@ const levelCompleteScreen = document.querySelector("#level-complete-screen");
 const gameArena = document.querySelector("#game-arena");
 const shiftingPath = document.querySelector("#shifting-path");
 const player = document.querySelector("#player");
+const levelBoss = document.querySelector("#level-boss");
+const bossHealthMeter = document.querySelector("#boss-health-meter");
+const bossHealthFill = document.querySelector("#boss-health-fill");
+const bossHealthValue = document.querySelector("#boss-health-value");
+const bossPhaseLabel = document.querySelector("#boss-phase-label");
+const bossAttackZone = document.querySelector("#boss-attack-zone");
+const bossAttackWave = document.querySelector("#boss-attack-wave");
+const bossWaveHazards = Array.from(document.querySelectorAll(".boss-wave-hazard"));
 const chapterLabel = document.querySelector("#chapter-label");
 const levelTitle = document.querySelector("#level-title");
 const gameStatus = document.querySelector("#game-status");
@@ -41,6 +49,10 @@ const announcement = document.querySelector("#screen-announcement");
 const movementKeys = new Set();
 const movementSpeed = 220;
 const startingLives = 3;
+const bossMaxHealth = 3;
+const bossCycleDuration = 3.4;
+const bossTelegraphDuration = 1.2;
+const bossStrikeDuration = 0.62;
 const levelConfigs = {
   1: {
     chapter: "CHAPTER 01",
@@ -62,8 +74,8 @@ const levelConfigs = {
     completionTitle: "LEVEL TWO",
     completionEyebrow: "THE HOLLOW FALLS SILENT",
     completionCopy: "The Hollow falls silent. The dead have not forgotten you.",
-    status: "Find 3 keys, dodge the moving hazards, and uncover secret paths (E).",
-    arenaDescription: "The Hollow cemetery. Move with WASD or the arrow keys, find three keys, dodge moving obstacles and wraiths, and press E near a revealed secret path.",
+    status: "Find 3 keys, dodge moving hazards, and uncover secret paths (E). Then face the Hollow Keeper.",
+    arenaDescription: "The Hollow cemetery. Move with WASD or the arrow keys, find three keys, dodge moving obstacles and wraiths, then defeat the Hollow Keeper with E while its core is exposed.",
     pathWidth: 0.5,
     shiftAmplitude: 0.05,
     shiftSpeed: 0.9,
@@ -143,6 +155,18 @@ let keysCollected = 0;
 let treasuresCollected = 0;
 let score = 0;
 let levelCompleted = false;
+let bossActive = false;
+let bossDefeated = false;
+let bossHealth = bossMaxHealth;
+let bossStartedAt = 0;
+let bossAttackIndex = -1;
+let bossAttackPhase = "dormant";
+let bossAttackPattern = "slam";
+let bossTargetX = 0.5;
+let bossTargetY = 0.8;
+let bossAttackHit = false;
+let bossHitThisCycle = false;
+let bossHitUntil = 0;
 let currentLevel = 1;
 let isPaused = false;
 let pausedAt = 0;
@@ -299,8 +323,256 @@ function collectNearbyItems() {
   }
 }
 
+function resetBossEncounter() {
+  bossActive = false;
+  bossDefeated = false;
+  bossHealth = bossMaxHealth;
+  bossStartedAt = 0;
+  bossAttackIndex = -1;
+  bossAttackPhase = "dormant";
+  bossAttackPattern = "slam";
+  bossTargetX = 0.5;
+  bossTargetY = 0.8;
+  bossAttackHit = false;
+  bossHitThisCycle = false;
+  bossHitUntil = 0;
+  gameArena.classList.remove("game-arena--boss-active");
+  levelBoss.classList.remove("level-boss--vulnerable", "level-boss--struck");
+  bossAttackZone.className = "boss-attack-zone";
+  bossAttackWave.className = "boss-attack-wave";
+  bossHealthMeter.setAttribute("aria-valuenow", String(bossHealth));
+  bossHealthFill.style.width = "100%";
+  bossHealthValue.textContent = `${bossHealth} / ${bossMaxHealth}`;
+  bossPhaseLabel.textContent = "DORMANT";
+  bossWaveHazards.forEach((hazard) => {
+    hazard.style.left = "";
+    hazard.style.top = "";
+  });
+}
+
+function updateBossHealth() {
+  bossHealthMeter.setAttribute("aria-valuenow", String(bossHealth));
+  bossHealthFill.style.width = `${(bossHealth / bossMaxHealth) * 100}%`;
+  bossHealthValue.textContent = `${bossHealth} / ${bossMaxHealth}`;
+}
+
+function startBossEncounter(timestamp) {
+  bossActive = true;
+  bossDefeated = false;
+  bossHealth = bossMaxHealth;
+  bossStartedAt = timestamp;
+  bossAttackIndex = -1;
+  bossAttackPhase = "dormant";
+  bossAttackHit = false;
+  bossHitThisCycle = false;
+  updateBossHealth();
+  gameArena.classList.add("game-arena--boss-active");
+  setGameStatus("The three keys wake the Hollow Keeper. Dodge its marked attacks; strike with E when its core is exposed.");
+  announcement.textContent = "Boss encounter: The Hollow Keeper. Dodge its attacks and press E near it while its core is exposed.";
+}
+
+function updateBossEncounter(timestamp) {
+  if (!bossActive) {
+    return;
+  }
+
+  if (!bossStartedAt) {
+    bossStartedAt = timestamp;
+  }
+
+  const elapsed = (timestamp - bossStartedAt) / 1000;
+  const attackIndex = Math.floor(elapsed / bossCycleDuration);
+  const phaseElapsed = elapsed % bossCycleDuration;
+  const width = gameArena.clientWidth;
+  const height = gameArena.clientHeight;
+
+  if (attackIndex !== bossAttackIndex) {
+    bossAttackIndex = attackIndex;
+    bossAttackPattern = attackIndex % 2 === 0 ? "slam" : "wave";
+    bossTargetX = Math.max(0.16, Math.min(0.84, playerX / width));
+    bossTargetY = Math.max(0.56, Math.min(0.91, playerY / height));
+    bossAttackHit = false;
+    bossHitThisCycle = false;
+  }
+
+  const phase = phaseElapsed < bossTelegraphDuration
+    ? "telegraph"
+    : phaseElapsed < bossTelegraphDuration + bossStrikeDuration
+      ? "strike"
+      : "recover";
+
+  if (phase !== bossAttackPhase) {
+    bossAttackPhase = phase;
+    if (phase === "telegraph") {
+      setGameStatus(
+        bossAttackPattern === "slam"
+          ? "The Keeper marks a grave-slam. Move out of the glowing circle."
+          : "The Keeper summons a bone wave. Move out of the marked row.",
+      );
+      announcement.textContent = bossAttackPattern === "slam"
+        ? "The Keeper is targeting a grave-slam. Dodge the marked circle."
+        : "The Keeper is preparing a bone wave. Dodge the marked row.";
+    } else if (phase === "strike") {
+      setGameStatus("The Hollow Keeper attacks!");
+    } else {
+      setGameStatus("The Keeper staggers. Move close and press E to strike its exposed core.");
+      announcement.textContent = "The Hollow Keeper is vulnerable. Press E near it to strike.";
+    }
+  }
+
+  const bossDriftX = Math.sin(elapsed * 1.15) * 0.14;
+  const bossStrikeY = phase === "strike" ? 0.035 : 0;
+  levelBoss.style.left = `${width * (0.5 + bossDriftX)}px`;
+  levelBoss.style.top = `${height * (0.52 + bossStrikeY)}px`;
+  levelBoss.classList.toggle("level-boss--vulnerable", phase === "recover");
+  levelBoss.classList.toggle("level-boss--struck", timestamp < bossHitUntil);
+  bossPhaseLabel.textContent = phase === "telegraph"
+    ? bossAttackPattern === "slam" ? "GRAVE-SLAM INCOMING" : "BONE WAVE INCOMING"
+    : phase === "strike" ? "ATTACKING" : "CORE EXPOSED · PRESS E";
+
+  bossAttackZone.style.left = `${width * bossTargetX}px`;
+  bossAttackZone.style.top = `${height * bossTargetY}px`;
+  bossAttackZone.style.width = `${Math.min(width * 0.22, 140)}px`;
+  bossAttackZone.style.height = bossAttackZone.style.width;
+  bossAttackZone.classList.toggle(
+    "boss-attack-zone--telegraph",
+    bossAttackPattern === "slam" && phase === "telegraph",
+  );
+  bossAttackZone.classList.toggle(
+    "boss-attack-zone--strike",
+    bossAttackPattern === "slam" && phase === "strike",
+  );
+
+  bossAttackWave.style.setProperty("--wave-y", `${height * bossTargetY}px`);
+  [0.18, 0.38, 0.62, 0.82].forEach((position, index) => {
+    bossWaveHazards[index].style.left = `${width * position}px`;
+    bossWaveHazards[index].style.top = `${height * bossTargetY}px`;
+  });
+  bossAttackWave.classList.toggle(
+    "boss-attack-wave--telegraph",
+    bossAttackPattern === "wave" && phase === "telegraph",
+  );
+  bossAttackWave.classList.toggle(
+    "boss-attack-wave--strike",
+    bossAttackPattern === "wave" && phase === "strike",
+  );
+}
+
+function handleBossAttackCollisions(timestamp) {
+  if (
+    !bossActive
+    || bossAttackPhase !== "strike"
+    || bossAttackHit
+    || timestamp < nextImpactAt
+  ) {
+    return false;
+  }
+
+  let hit = false;
+  if (bossAttackPattern === "slam") {
+    const radius = Math.min(gameArena.clientWidth * 0.09, 62);
+    hit = Math.hypot(
+      playerX - bossTargetX * gameArena.clientWidth,
+      playerY - bossTargetY * gameArena.clientHeight,
+    ) < radius;
+  } else {
+    const width = gameArena.clientWidth;
+    const height = gameArena.clientHeight;
+    const halfWidth = Math.max(20, width * 0.026);
+    const halfHeight = Math.min(height * 0.07, 36);
+    hit = [0.18, 0.38, 0.62, 0.82].some((position) => (
+      Math.abs(playerX - width * position) < halfWidth
+      && Math.abs(playerY - height * bossTargetY) < halfHeight
+    ));
+  }
+
+  if (hit) {
+    bossAttackHit = true;
+    returnToCheckpoint("The Hollow Keeper's attack struck you.", timestamp, 25);
+    return true;
+  }
+
+  return false;
+}
+
+function strikeBoss(timestamp) {
+  if (bossAttackPhase !== "recover") {
+    setGameStatus("The Keeper is shielded. Wait for its core to open.");
+    return;
+  }
+
+  if (bossHitThisCycle) {
+    setGameStatus("The Keeper is reeling. Wait for its next opening.");
+    return;
+  }
+
+  const distance = Math.hypot(
+    playerX - gameArena.clientWidth * 0.5,
+    playerY - gameArena.clientHeight * 0.52,
+  );
+  if (distance > 125) {
+    setGameStatus("Move closer to the exposed core before pressing E.");
+    return;
+  }
+
+  bossHitThisCycle = true;
+  bossHealth -= 1;
+  bossHitUntil = timestamp + 380;
+  score += 300;
+  updateBossHealth();
+  updateCollectionHud();
+
+  if (bossHealth === 0) {
+    bossActive = false;
+    bossDefeated = true;
+    bossAttackZone.className = "boss-attack-zone";
+    bossAttackWave.className = "boss-attack-wave";
+    levelBoss.classList.remove("level-boss--vulnerable", "level-boss--struck");
+    levelBoss.classList.add("level-boss--defeated");
+    unlockLevelThree();
+    setGameStatus("The Hollow Keeper shatters. Level 3 is unlocked!");
+    announcement.textContent = "The Hollow Keeper has been defeated. Level 3 is now unlocked.";
+    window.setTimeout(() => {
+      gameArena.classList.remove("game-arena--boss-active");
+      levelBoss.classList.remove("level-boss--defeated");
+      completeCurrentLevel();
+    }, 950);
+    return;
+  }
+
+  setGameStatus(`A key's light wounds the Keeper. ${bossHealth} heart${bossHealth === 1 ? "" : "s"} remain.`);
+  announcement.textContent = `Boss hit. ${bossHealth} of ${bossMaxHealth} hearts remain.`;
+}
+
+function unlockLevelThree() {
+  const chapterThreeCard = document.querySelector("#chapter-three-card");
+  const chapterThreeStatus = document.querySelector("#chapter-three-status");
+  if (chapterThreeCard) {
+    chapterThreeCard.classList.remove("chapter-card--sealed");
+    chapterThreeCard.classList.add("chapter-card--open");
+    chapterThreeCard.removeAttribute("aria-disabled");
+  }
+  if (chapterThreeStatus) {
+    chapterThreeStatus.textContent = "UNLOCKED";
+  }
+  try {
+    window.localStorage.setItem("cemetery-path-level3-unlocked", "true");
+  } catch {
+    // Ignore storage errors in restricted contexts.
+  }
+}
+
+try {
+  if (window.localStorage.getItem("cemetery-path-level3-unlocked") === "true") {
+    unlockLevelThree();
+  }
+} catch {
+  // Ignore storage errors in restricted contexts.
+}
+
 function completeCurrentLevel() {
   levelCompleted = true;
+  gameArena.classList.remove("game-arena--boss-active");
   completionScore.textContent = score.toLocaleString();
   completionEyebrow.textContent = levelConfigs[currentLevel].completionEyebrow;
   completionLevelLabel.textContent = levelConfigs[currentLevel].completionTitle;
@@ -515,7 +787,7 @@ function playGhostSound(timestamp) {
 }
 
 function playNearbyGhostSound(timestamp) {
-  if (!soundEnabled || timestamp < nextGhostSoundAt) {
+  if (bossActive || !soundEnabled || timestamp < nextGhostSoundAt) {
     return;
   }
 
@@ -562,6 +834,7 @@ function resumeGame() {
   if (nextImpactAt) nextImpactAt += pausedDuration;
   if (stunnedUntil) stunnedUntil += pausedDuration;
   if (nextGhostSoundAt) nextGhostSoundAt += pausedDuration;
+  if (bossStartedAt) bossStartedAt += pausedDuration;
 
   isPaused = false;
   pausedAt = 0;
@@ -664,6 +937,10 @@ function updateEnvironment(timestamp) {
 }
 
 function isPlayerOnPath() {
+  if (bossActive) {
+    return true;
+  }
+
   const width = gameArena.clientWidth;
   const height = gameArena.clientHeight;
   const pathTop = height * 0.57;
@@ -742,7 +1019,7 @@ function useNearbySecretPassage(timestamp) {
     .sort((first, second) => first.distance - second.distance)[0]?.candidate;
 
   if (!passage) {
-    return;
+    return false;
   }
 
   movementKeys.clear();
@@ -755,10 +1032,11 @@ function useNearbySecretPassage(timestamp) {
   nextImpactAt = Math.max(nextImpactAt, timestamp + 650);
   setGameStatus(`The ${passage.name} carries you to a hidden trail.`);
   announcement.textContent = `Travelled through the ${passage.name}.`;
+  return true;
 }
 
 function handleGhostCollisions(timestamp) {
-  if (timestamp < nextImpactAt) {
+  if (bossActive || timestamp < nextImpactAt) {
     return false;
   }
 
@@ -807,6 +1085,7 @@ function updatePlayer(timestamp) {
   }
 
   updateEnvironment(timestamp);
+  updateBossEncounter(timestamp);
   playNearbyGhostSound(timestamp);
   const elapsed = previousFrameTime
     ? Math.min((timestamp - previousFrameTime) / 1000, 0.05)
@@ -833,7 +1112,11 @@ function updatePlayer(timestamp) {
     lastFootstepAt = 0;
   }
 
-  if (!handleGhostCollisions(timestamp) && !handleObstacleCollisions(timestamp)) {
+  if (
+    !handleGhostCollisions(timestamp)
+    && !handleObstacleCollisions(timestamp)
+    && !handleBossAttackCollisions(timestamp)
+  ) {
     if (isPlayerOnPath()) {
       offPathSince = 0;
       if (gameStatus.textContent.startsWith("The path is shifting")) {
@@ -856,8 +1139,14 @@ function updatePlayer(timestamp) {
 
   collectNearbyItems();
   if (keysCollected === keyItems.length) {
-    completeCurrentLevel();
-    return;
+    if (currentLevel === 2 && !bossDefeated) {
+      if (!bossActive) {
+        startBossEncounter(timestamp);
+      }
+    } else {
+      completeCurrentLevel();
+      return;
+    }
   }
 
   player.classList.toggle("player--stunned", timestamp < stunnedUntil);
@@ -873,12 +1162,17 @@ function startMovement() {
   gameArena.classList.remove("game-arena--paused");
   pathShift = 0;
   gameStartedAt = 0;
+  if (bossActive) bossStartedAt = 0;
   resetActiveHazards();
   offPathSince = 0;
   nextImpactAt = 0;
   stunnedUntil = 0;
   lastFootstepAt = 0;
-  setGameStatus(levelConfigs[currentLevel].status);
+  setGameStatus(
+    bossActive
+      ? "The Hollow Keeper waits. Dodge its attacks and strike with E when its core opens."
+      : levelConfigs[currentLevel].status,
+  );
   placePlayerAtCenter();
   movementKeys.clear();
   previousFrameTime = 0;
@@ -901,6 +1195,7 @@ function stopMovement() {
   previousFrameTime = 0;
   lastFootstepAt = 0;
   gameStartedAt = 0;
+  if (bossActive) bossStartedAt = 0;
   cancelAnimationFrame(animationFrameId);
   animationFrameId = 0;
 }
@@ -912,6 +1207,7 @@ function restartRun() {
   updateVitals();
   resetCollectibles();
   resetSecretPassages();
+  resetBossEncounter();
   showScreen(gameScreen, gameOverScreen, "A new attempt begins at the cemetery gate.");
   startMovement();
 }
@@ -923,6 +1219,7 @@ function restartPausedRun() {
   updateVitals();
   resetCollectibles();
   resetSecretPassages();
+  resetBossEncounter();
   setGameStatus(`Level restarted. ${levelConfigs[currentLevel].status}`);
   startMovement();
   announcement.textContent = "Level restarted with full health and three lives.";
@@ -947,7 +1244,7 @@ backButton.addEventListener("click", () => {
 });
 
 function enterLevel(level) {
-  const resetRun = currentLevel !== level || levelCompleted;
+  const resetRun = currentLevel !== level || levelCompleted || lives === 0;
   configureLevel(level);
   if (resetRun) {
     levelCompleted = false;
@@ -956,6 +1253,7 @@ function enterLevel(level) {
     updateVitals();
     resetCollectibles();
     resetSecretPassages();
+    resetBossEncounter();
   }
   showScreen(
     gameScreen,
@@ -1024,7 +1322,14 @@ window.addEventListener("keydown", (event) => {
   if (key === "e" && currentLevel === 2) {
     event.preventDefault();
     if (!event.repeat) {
-      useNearbySecretPassage(performance.now());
+      const timestamp = performance.now();
+      if (bossActive) {
+        if (!useNearbySecretPassage(timestamp)) {
+          strikeBoss(timestamp);
+        }
+      } else {
+        useNearbySecretPassage(timestamp);
+      }
     }
     return;
   }
