@@ -114,8 +114,35 @@
               <p class="eyebrow">CHAPTER 01</p>
               <h2 id="level-title">THE GATE</h2>
             </div>
-            <span class="phase-badge">PHASE 5</span>
+            <span class="phase-badge">PHASE 6</span>
           </header>
+          <div class="player-vitals">
+            <div class="health-widget">
+              <div class="vitals-caption">
+                <span>HEALTH</span>
+                <span id="health-value">100%</span>
+              </div>
+              <div
+                class="health-meter"
+                id="health-meter"
+                role="meter"
+                aria-label="Player health"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="100"
+              >
+                <span class="health-meter__fill" id="health-fill"></span>
+              </div>
+            </div>
+            <div class="life-widget">
+              <span class="vitals-caption">LIVES</span>
+              <span class="life-icons" id="lives-display" aria-label="3 lives remaining">
+                <span aria-hidden="true">♥</span>
+                <span aria-hidden="true">♥</span>
+                <span aria-hidden="true">♥</span>
+              </span>
+            </div>
+          </div>
           <div
             class="game-arena"
             id="game-arena"
@@ -186,6 +213,27 @@
           <p class="game-status" id="game-status" role="status" aria-live="polite">
             Follow the shifting path. Avoid the drifting ghosts.
           </p>
+        </div>
+      </section>
+
+      <section
+        class="screen screen--game-over"
+        id="game-over-screen"
+        aria-labelledby="game-over-title"
+        hidden
+      >
+        <div class="game-over-card">
+          <p class="eyebrow">THE GROUNDS GROW QUIET</p>
+          <h2 id="game-over-title">GAME <span>OVER</span></h2>
+          <p class="game-over-copy">The cemetery has claimed the last of your light.</p>
+          <p class="final-lives" id="final-lives">LIVES REMAINING · 0</p>
+          <button class="button button--start" id="retry-button" type="button">
+            <span>TRY AGAIN</span>
+            <span class="button__arrow" aria-hidden="true">↻</span>
+          </button>
+          <button class="back-button game-over-back" id="title-button" type="button">
+            RETURN TO TITLE
+          </button>
         </div>
       </section>
 

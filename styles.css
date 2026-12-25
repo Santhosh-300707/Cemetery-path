@@ -512,6 +512,76 @@ h2 span {
   letter-spacing: 0.13em;
 }
 
+.player-vitals {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  margin-bottom: 10px;
+  padding: 9px 13px;
+  border: 1px solid rgb(200 197 177 / 17%);
+  background: rgb(10 15 14 / 66%);
+}
+
+.health-widget {
+  width: min(100%, 260px);
+}
+
+.vitals-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #b9b9ad;
+  font-size: 8px;
+  letter-spacing: 0.16em;
+}
+
+.health-meter {
+  height: 7px;
+  margin-top: 6px;
+  overflow: hidden;
+  border: 1px solid rgb(218 213 193 / 24%);
+  background: #111512;
+}
+
+.health-meter__fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #718968, #b2ac72);
+  transition: width 220ms ease, background 220ms ease;
+}
+
+.health-meter[data-level="low"] .health-meter__fill {
+  background: linear-gradient(90deg, #b67c4f, #d0a765);
+}
+
+.health-meter[data-level="critical"] .health-meter__fill {
+  background: linear-gradient(90deg, #8b4540, #c3745b);
+}
+
+.life-widget {
+  display: grid;
+  min-width: 90px;
+  gap: 4px;
+}
+
+.life-widget > .vitals-caption {
+  justify-content: flex-start;
+}
+
+.life-icons {
+  display: flex;
+  gap: 5px;
+  color: #c77d70;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.life-icon--lost {
+  color: #686962;
+}
+
 .game-arena {
   position: relative;
   height: clamp(280px, 55vh, 540px);
@@ -941,6 +1011,57 @@ h2 span {
   to { translate: 3% -7px; }
 }
 
+.screen--game-over {
+  padding: 24px;
+}
+
+.game-over-card {
+  display: grid;
+  width: min(100%, 500px);
+  justify-items: center;
+  padding: clamp(26px, 6vw, 52px);
+  border: 1px solid rgb(198 168 121 / 42%);
+  background: rgb(8 12 11 / 86%);
+  box-shadow: 0 20px 80px rgb(0 0 0 / 45%);
+  text-align: center;
+  backdrop-filter: blur(12px);
+}
+
+.game-over-card .eyebrow {
+  margin-bottom: 12px;
+  color: #b9ada4;
+}
+
+.game-over-card h2 {
+  margin-bottom: 10px;
+  color: #ece8dd;
+  font-size: clamp(34px, 8vw, 58px);
+  letter-spacing: 0.13em;
+}
+
+.game-over-card h2 span {
+  color: #a15e58;
+}
+
+.game-over-copy {
+  margin-bottom: 22px;
+  color: #b4b7ad;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.final-lives {
+  margin-bottom: 22px;
+  color: #c8897b;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+}
+
+.game-over-back {
+  margin-top: 11px;
+  margin-bottom: 0;
+}
+
 @keyframes ghost-zone-pulse {
   0%, 100% { opacity: 0.48; scale: 0.94; }
   50% { opacity: 0.88; scale: 1.06; }
@@ -1007,6 +1128,15 @@ h2 span {
 
   .game-arena {
     height: clamp(280px, 52vh, 460px);
+  }
+
+  .player-vitals {
+    gap: 14px;
+    padding: 8px 10px;
+  }
+
+  .health-widget {
+    width: min(100%, 220px);
   }
 
   .phase-badge {

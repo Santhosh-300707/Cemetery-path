@@ -5,13 +5,22 @@ const startButton = document.querySelector("#start-button");
 const backButton = document.querySelector("#back-button");
 const enterLevelButton = document.querySelector("#enter-level");
 const exitLevelButton = document.querySelector("#exit-level");
+const retryButton = document.querySelector("#retry-button");
+const titleButton = document.querySelector("#title-button");
+const gameOverScreen = document.querySelector("#game-over-screen");
 const gameArena = document.querySelector("#game-arena");
 const shiftingPath = document.querySelector("#shifting-path");
 const player = document.querySelector("#player");
 const gameStatus = document.querySelector("#game-status");
+const healthMeter = document.querySelector("#health-meter");
+const healthFill = document.querySelector("#health-fill");
+const healthValue = document.querySelector("#health-value");
+const livesDisplay = document.querySelector("#lives-display");
+const finalLives = document.querySelector("#final-lives");
 const announcement = document.querySelector("#screen-announcement");
 const movementKeys = new Set();
 const movementSpeed = 220;
+const startingLives = 3;
 const ghostZones = Array.from(document.querySelectorAll(".ghost-zone"), (element, index) => ({
   element,
   baseX: Number(element.dataset.x),
@@ -30,6 +39,8 @@ let animationFrameId = 0;
 let offPathSince = 0;
 let nextImpactAt = 0;
 let stunnedUntil = 0;
+let health = 100;
+let lives = startingLives;
 
 function showScreen(screenToShow, screenToHide, announcementText) {
   screenToHide.hidden = true;
@@ -41,6 +52,20 @@ function setGameStatus(message) {
   if (gameStatus.textContent !== message) {
     gameStatus.textContent = message;
   }
+}
+
+function updateVitals() {
+  healthMeter.setAttribute("aria-valuenow", String(health));
+  healthMeter.dataset.level = health <= 30 ? "critical" : health <= 60 ? "low" : "healthy";
+  healthFill.style.width = `${health}%`;
+  healthValue.textContent = `${health}%`;
+  livesDisplay.setAttribute("aria-label", `${lives} ${lives === 1 ? "life" : "lives"} remaining`);
+
+  Array.from(livesDisplay.children).forEach((heart, index) => {
+    const stillAlive = index < lives;
+    heart.textContent = stillAlive ? "♥" : "♡";
+    heart.classList.toggle("life-icon--lost", !stillAlive);
+  });
 }
 
 function setPlayerPosition(x, y) {
@@ -101,11 +126,31 @@ function isPlayerOnPath() {
 }
 
 function returnToCheckpoint(message, timestamp) {
+  health = Math.max(0, health - 50);
+  if (health === 0) {
+    lives = Math.max(0, lives - 1);
+    if (lives === 0) {
+      updateVitals();
+      finalLives.textContent = `LIVES LOST · ${startingLives} / ${startingLives}`;
+      stopMovement();
+      showScreen(gameOverScreen, gameScreen, "Game over. All lives have been lost.");
+      retryButton.focus();
+      return false;
+    }
+
+    health = 100;
+    message = `${message} A life was lost; health restored.`;
+  } else {
+    message = `${message} Health ${health}%.`;
+  }
+
+  updateVitals();
   placePlayerAtCenter();
   offPathSince = 0;
   nextImpactAt = timestamp + 1100;
   stunnedUntil = timestamp + 700;
-  setGameStatus(message);
+  setGameStatus(`${message} Returned to the gate.`);
+  return true;
 }
 
 function handleGhostCollisions(timestamp) {
@@ -116,7 +161,7 @@ function handleGhostCollisions(timestamp) {
   for (const zone of ghostZones) {
     const distance = Math.hypot(playerX - zone.x * gameArena.clientWidth, playerY - zone.y * gameArena.clientHeight);
     if (distance < 36) {
-      returnToCheckpoint("A ghost caught you. Back at the gate—watch the path.", timestamp);
+      returnToCheckpoint("A ghost caught you.", timestamp);
       return true;
     }
   }
@@ -161,9 +206,13 @@ function updatePlayer(timestamp) {
         offPathSince = timestamp;
         setGameStatus("The path is shifting. Move back onto the stone trail.");
       } else if (timestamp - offPathSince > 1100 && timestamp >= nextImpactAt) {
-        returnToCheckpoint("You lost the path. Returned to the gate.", timestamp);
+        returnToCheckpoint("The shifting path swept you away.", timestamp);
       }
     }
+  }
+
+  if (gameScreen.hidden) {
+    return;
   }
 
   player.classList.toggle("player--stunned", timestamp < stunnedUntil);
@@ -200,6 +249,16 @@ function stopMovement() {
   animationFrameId = 0;
 }
 
+function restartRun() {
+  health = 100;
+  lives = startingLives;
+  updateVitals();
+  showScreen(gameScreen, gameOverScreen, "A new attempt begins at the cemetery gate.");
+  startMovement();
+}
+
+updateVitals();
+
 startButton.addEventListener("click", () => {
   showScreen(chapterScreen, titleScreen, "Chapter selection. Three chapters.");
   backButton.focus();
@@ -219,6 +278,14 @@ exitLevelButton.addEventListener("click", () => {
   stopMovement();
   showScreen(chapterScreen, gameScreen, "Chapter selection. Three chapters.");
   enterLevelButton.focus();
+});
+
+retryButton.addEventListener("click", restartRun);
+
+titleButton.addEventListener("click", () => {
+  stopMovement();
+  showScreen(titleScreen, gameOverScreen, "Cemetery Path title screen.");
+  startButton.focus();
 });
 
 window.addEventListener("keydown", (event) => {
