@@ -872,6 +872,7 @@ function setPlayerPosition(x, y) {
   playerY = y;
   player.style.left = `${playerX}px`;
   player.style.top = `${playerY}px`;
+  player.classList.toggle("player--invulnerable", timestamp < nextImpactAt);
 }
 
 function placePlayerAtCenter() {

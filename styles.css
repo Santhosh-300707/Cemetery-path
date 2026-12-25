@@ -2302,3 +2302,21 @@ h2 span {
     transform: translate3d(4px, 2px, 0);
   }
 }
+
+/* Phase 16: Player Invulnerability Visual Effect */
+.player--invulnerable {
+  animation: player-invulnerable-blink 180ms steps(2, end) infinite;
+  box-shadow: 0 0 14px 4px rgb(168 222 255 / 72%);
+}
+
+@keyframes player-invulnerable-blink {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 1;
+  }
+}
