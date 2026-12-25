@@ -4,6 +4,7 @@ const gameScreen = document.querySelector("#game-screen");
 const startButton = document.querySelector("#start-button");
 const backButton = document.querySelector("#back-button");
 const enterLevelButton = document.querySelector("#enter-level");
+const enterLevelTwoButton = document.querySelector("#enter-level-2");
 const exitLevelButton = document.querySelector("#exit-level");
 const pauseButton = document.querySelector("#pause-button");
 const pauseMenu = document.querySelector("#pause-menu");
@@ -16,6 +17,8 @@ const levelCompleteScreen = document.querySelector("#level-complete-screen");
 const gameArena = document.querySelector("#game-arena");
 const shiftingPath = document.querySelector("#shifting-path");
 const player = document.querySelector("#player");
+const chapterLabel = document.querySelector("#chapter-label");
+const levelTitle = document.querySelector("#level-title");
 const gameStatus = document.querySelector("#game-status");
 const healthMeter = document.querySelector("#health-meter");
 const healthFill = document.querySelector("#health-fill");
@@ -28,6 +31,9 @@ const scoreDisplay = document.querySelector("#score-count");
 const finalScore = document.querySelector("#final-score");
 const completionScore = document.querySelector("#completion-score");
 const completionSummary = document.querySelector("#completion-summary");
+const completionLevelLabel = document.querySelector("#completion-level-label");
+const completionEyebrow = document.querySelector("#completion-eyebrow");
+const completionCopy = document.querySelector("#completion-copy");
 const nextLevelButton = document.querySelector("#next-level-button");
 const soundToggle = document.querySelector("#sound-toggle");
 const audioStatus = document.querySelector("#audio-status");
@@ -35,11 +41,50 @@ const announcement = document.querySelector("#screen-announcement");
 const movementKeys = new Set();
 const movementSpeed = 220;
 const startingLives = 3;
+const levelConfigs = {
+  1: {
+    chapter: "CHAPTER 01",
+    title: "THE GATE",
+    completionTitle: "LEVEL ONE",
+    completionEyebrow: "THE GATE REMEMBERS YOUR NAME",
+    completionCopy: "The three keys turn. The cemetery releases its hold—for now.",
+    status: "Find 3 keys to escape. Search for treasure and avoid ghosts.",
+    arenaDescription: "The Gate cemetery. Move with WASD or the arrow keys, collect three keys to escape, find hidden treasure, and avoid ghosts.",
+    pathWidth: 0.58,
+    shiftAmplitude: 0.035,
+    shiftSpeed: 0.55,
+    keyPositions: [[0.4, 0.75], [0.6, 0.75], [0.5, 0.85]],
+    treasurePositions: [[0.36, 0.88], [0.64, 0.88]],
+  },
+  2: {
+    chapter: "CHAPTER 02",
+    title: "THE HOLLOW",
+    completionTitle: "LEVEL TWO",
+    completionEyebrow: "THE HOLLOW FALLS SILENT",
+    completionCopy: "The Hollow falls silent. The dead have not forgotten you.",
+    status: "Find 3 keys in the shifting Hollow. Dodge the wraiths and cursed debris.",
+    arenaDescription: "The Hollow cemetery. Move with WASD or the arrow keys, find three keys, avoid wraiths, and dodge cursed obstacles.",
+    pathWidth: 0.5,
+    shiftAmplitude: 0.05,
+    shiftSpeed: 0.9,
+    keyPositions: [[0.42, 0.77], [0.58, 0.77], [0.5, 0.9]],
+    treasurePositions: [[0.4, 0.89], [0.6, 0.89]],
+  },
+};
 const ghostZones = Array.from(document.querySelectorAll(".ghost-zone"), (element, index) => ({
   element,
+  level: Number(element.dataset.level || 1),
+  name: element.dataset.name || "ghost",
   baseX: Number(element.dataset.x),
   baseY: Number(element.dataset.y),
   phase: index * 2.1,
+  x: Number(element.dataset.x),
+  y: Number(element.dataset.y),
+}));
+const obstacles = Array.from(document.querySelectorAll(".level-obstacle"), (element) => ({
+  element,
+  level: Number(element.dataset.level),
+  name: element.dataset.name,
   x: Number(element.dataset.x),
   y: Number(element.dataset.y),
 }));
@@ -58,7 +103,8 @@ const treasureSites = Array.from(document.querySelectorAll(".treasure-site"), (e
   collected: false,
 }));
 const collectibleItems = [...keyItems, ...treasureSites];
-const defaultGameStatus = "Find 3 keys to escape. Search for treasure and avoid ghosts.";
+let activeGhostZones = ghostZones.filter((zone) => zone.level === 1);
+let activeObstacles = [];
 
 let playerX = 0;
 let playerY = 0;
@@ -74,7 +120,8 @@ let lives = startingLives;
 let keysCollected = 0;
 let treasuresCollected = 0;
 let score = 0;
-let levelOneCompleted = false;
+let levelCompleted = false;
+let currentLevel = 1;
 let isPaused = false;
 let pausedAt = 0;
 let audioContext = null;
@@ -124,21 +171,36 @@ function resetCollectibles() {
   keysCollected = 0;
   treasuresCollected = 0;
   score = 0;
+  const config = levelConfigs[currentLevel];
 
-  for (const item of keyItems) {
+  keyItems.forEach((item, index) => {
+    [item.x, item.y] = config.keyPositions[index];
     item.collected = false;
     item.element.hidden = false;
-  }
+  });
 
-  for (const site of treasureSites) {
+  treasureSites.forEach((site, index) => {
+    [site.x, site.y] = config.treasurePositions[index];
     site.revealed = false;
     site.collected = false;
     site.element.hidden = false;
     site.element.classList.remove("treasure-site--revealed");
     site.chest.hidden = true;
-  }
+  });
 
   updateCollectionHud();
+}
+
+function configureLevel(level) {
+  currentLevel = level;
+  const config = levelConfigs[level];
+  chapterLabel.textContent = config.chapter;
+  levelTitle.textContent = config.title;
+  gameArena.setAttribute("aria-label", config.arenaDescription);
+  gameArena.classList.toggle("game-arena--level-two", level === 2);
+  activeGhostZones = ghostZones.filter((zone) => zone.level === level);
+  activeObstacles = obstacles.filter((obstacle) => obstacle.level === level);
+  setGameStatus(config.status);
 }
 
 function distanceToItem(item) {
@@ -190,16 +252,19 @@ function collectNearbyItems() {
   }
 }
 
-function completeLevelOne() {
-  levelOneCompleted = true;
+function completeCurrentLevel() {
+  levelCompleted = true;
   completionScore.textContent = score.toLocaleString();
+  completionEyebrow.textContent = levelConfigs[currentLevel].completionEyebrow;
+  completionLevelLabel.textContent = levelConfigs[currentLevel].completionTitle;
+  completionCopy.textContent = levelConfigs[currentLevel].completionCopy;
   completionSummary.textContent =
     `KEYS · ${keysCollected} / ${keyItems.length} · CACHES · ${treasuresCollected} / ${treasureSites.length}`;
   stopMovement();
   showScreen(
     levelCompleteScreen,
     gameScreen,
-    `Level 1 complete. Final score: ${score.toLocaleString()} points.`,
+    `${levelConfigs[currentLevel].completionTitle} complete. Final score: ${score.toLocaleString()} points.`,
   );
   nextLevelButton.focus();
 }
@@ -407,7 +472,7 @@ function playNearbyGhostSound(timestamp) {
     return;
   }
 
-  const closestGhost = ghostZones.reduce((closest, zone) => {
+  const closestGhost = activeGhostZones.reduce((closest, zone) => {
     const distance = Math.hypot(
       playerX - zone.x * gameArena.clientWidth,
       playerY - zone.y * gameArena.clientHeight,
@@ -490,15 +555,21 @@ function updateEnvironment(timestamp) {
   const elapsed = (timestamp - gameStartedAt) / 1000;
   const width = gameArena.clientWidth;
   const height = gameArena.clientHeight;
-  pathShift = Math.sin(elapsed * 0.55) * width * 0.035;
+  const config = levelConfigs[currentLevel];
+  pathShift = Math.sin(elapsed * config.shiftSpeed) * width * config.shiftAmplitude;
   shiftingPath.style.transform = `translateX(${pathShift}px)`;
   gameArena.style.setProperty("--path-shift", `${pathShift}px`);
 
-  for (const zone of ghostZones) {
+  for (const zone of activeGhostZones) {
     zone.x = zone.baseX + Math.sin(elapsed * 0.7 + zone.phase) * 0.018;
     zone.y = zone.baseY + Math.cos(elapsed * 0.9 + zone.phase) * 0.012;
     zone.element.style.left = `${width * zone.x}px`;
     zone.element.style.top = `${height * zone.y}px`;
+  }
+
+  for (const obstacle of activeObstacles) {
+    obstacle.element.style.left = `${width * obstacle.x}px`;
+    obstacle.element.style.top = `${height * obstacle.y}px`;
   }
 
   for (const item of collectibleItems) {
@@ -519,13 +590,13 @@ function isPlayerOnPath() {
     return false;
   }
 
-  const pathWidth = width * 0.58;
+  const pathWidth = width * levelConfigs[currentLevel].pathWidth;
   const safeHalfWidth = pathWidth * (0.15 + 0.35 * Math.min(progress, 1)) - 13;
   return safeHalfWidth > 0 && Math.abs(playerX - (width / 2 + pathShift)) <= safeHalfWidth;
 }
 
-function returnToCheckpoint(message, timestamp) {
-  health = Math.max(0, health - 50);
+function returnToCheckpoint(message, timestamp, damage = 50) {
+  health = Math.max(0, health - damage);
   if (health === 0) {
     lives = Math.max(0, lives - 1);
     if (lives === 0) {
@@ -558,11 +629,31 @@ function handleGhostCollisions(timestamp) {
     return false;
   }
 
-  for (const zone of ghostZones) {
+  for (const zone of activeGhostZones) {
     const distance = Math.hypot(playerX - zone.x * gameArena.clientWidth, playerY - zone.y * gameArena.clientHeight);
-    if (distance < 36) {
+    if (distance < (currentLevel === 2 ? 40 : 36)) {
       playGhostSound(timestamp);
-      returnToCheckpoint("A ghost caught you.", timestamp);
+      returnToCheckpoint(`A ${zone.name} caught you.`, timestamp);
+      return true;
+    }
+  }
+
+  return false;
+}
+
+function handleObstacleCollisions(timestamp) {
+  if (timestamp < nextImpactAt) {
+    return false;
+  }
+
+  for (const obstacle of activeObstacles) {
+    const collisionX = obstacle.element.offsetWidth / 2 + player.offsetWidth * 0.28;
+    const collisionY = obstacle.element.offsetHeight / 2 + player.offsetHeight * 0.28;
+    if (
+      Math.abs(playerX - obstacle.x * gameArena.clientWidth) < collisionX
+      && Math.abs(playerY - obstacle.y * gameArena.clientHeight) < collisionY
+    ) {
+      returnToCheckpoint(`The ${obstacle.name} struck you.`, timestamp, 25);
       return true;
     }
   }
@@ -606,11 +697,11 @@ function updatePlayer(timestamp) {
     lastFootstepAt = 0;
   }
 
-  if (!handleGhostCollisions(timestamp)) {
+  if (!handleGhostCollisions(timestamp) && !handleObstacleCollisions(timestamp)) {
     if (isPlayerOnPath()) {
       offPathSince = 0;
       if (gameStatus.textContent.startsWith("The path is shifting")) {
-        setGameStatus(defaultGameStatus);
+        setGameStatus(levelConfigs[currentLevel].status);
       }
     } else {
       if (!offPathSince) {
@@ -628,7 +719,7 @@ function updatePlayer(timestamp) {
 
   collectNearbyItems();
   if (keysCollected === keyItems.length) {
-    completeLevelOne();
+    completeCurrentLevel();
     return;
   }
 
@@ -649,7 +740,7 @@ function startMovement() {
   nextImpactAt = 0;
   stunnedUntil = 0;
   lastFootstepAt = 0;
-  setGameStatus(defaultGameStatus);
+  setGameStatus(levelConfigs[currentLevel].status);
   placePlayerAtCenter();
   movementKeys.clear();
   previousFrameTime = 0;
@@ -677,6 +768,7 @@ function stopMovement() {
 }
 
 function restartRun() {
+  levelCompleted = false;
   health = 100;
   lives = startingLives;
   updateVitals();
@@ -686,11 +778,12 @@ function restartRun() {
 }
 
 function restartPausedRun() {
+  levelCompleted = false;
   health = 100;
   lives = startingLives;
   updateVitals();
   resetCollectibles();
-  setGameStatus("Level restarted. " + defaultGameStatus);
+  setGameStatus(`Level restarted. ${levelConfigs[currentLevel].status}`);
   startMovement();
   announcement.textContent = "Level restarted with full health and three lives.";
 }
@@ -713,17 +806,26 @@ backButton.addEventListener("click", () => {
   startButton.focus();
 });
 
-enterLevelButton.addEventListener("click", () => {
-  if (levelOneCompleted) {
-    levelOneCompleted = false;
+function enterLevel(level) {
+  const resetRun = currentLevel !== level || levelCompleted;
+  configureLevel(level);
+  if (resetRun) {
+    levelCompleted = false;
     health = 100;
     lives = startingLives;
     updateVitals();
     resetCollectibles();
   }
-  showScreen(gameScreen, chapterScreen, "Chapter one. Use WASD or the arrow keys to move.");
+  showScreen(
+    gameScreen,
+    chapterScreen,
+    `${levelConfigs[level].title}. Use WASD or the arrow keys to move.`,
+  );
   startMovement();
-});
+}
+
+enterLevelButton.addEventListener("click", () => enterLevel(1));
+enterLevelTwoButton.addEventListener("click", () => enterLevel(2));
 
 exitLevelButton.addEventListener("click", () => {
   stopMovement();

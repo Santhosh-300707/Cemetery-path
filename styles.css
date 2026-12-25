@@ -781,6 +781,56 @@ h2 span {
   outline: none;
 }
 
+.game-arena--level-two {
+  background:
+    radial-gradient(ellipse at 50% 25%, rgb(65 40 59 / 17%), transparent 42%),
+    linear-gradient(180deg, #090b11 0%, #11111a 48%, #090a0e 100%);
+}
+
+.game-arena--level-two::before {
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 52%, transparent 12%, rgb(2 3 8 / 38%) 100%),
+    linear-gradient(180deg, rgb(4 3 10 / 26%), transparent 45%, rgb(5 3 8 / 34%));
+  content: "";
+  pointer-events: none;
+}
+
+.game-arena--level-two .game-moon {
+  background: radial-gradient(circle at 38% 36%, #a59ca3, #57434e 72%);
+  box-shadow: 0 0 26px 8px rgb(150 88 115 / 18%), 0 0 96px 38px rgb(100 52 82 / 14%);
+  opacity: 0.48;
+}
+
+.game-arena--level-two .game-trees {
+  background: linear-gradient(180deg, #08090e, #111019);
+}
+
+.game-arena--level-two .game-path {
+  right: 25%;
+  left: 25%;
+  background:
+    linear-gradient(180deg, rgb(74 66 83 / 7%), rgb(89 78 94 / 26%)),
+    repeating-linear-gradient(169deg, transparent 0 22px, rgb(4 5 9 / 28%) 23px 26px);
+  clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%);
+}
+
+.game-arena--level-two .game-grave {
+  border-color: #292630;
+  background:
+    linear-gradient(105deg, rgb(126 91 117 / 7%), transparent 37%),
+    linear-gradient(105deg, #292832, #111117 80%);
+}
+
+.game-arena--level-two .game-fog {
+  background:
+    radial-gradient(ellipse at 22% 52%, rgb(111 86 119 / 36%), transparent 36%),
+    radial-gradient(ellipse at 68% 48%, rgb(99 76 111 / 34%), transparent 42%),
+    linear-gradient(180deg, transparent, rgb(105 81 112 / 20%), transparent);
+}
+
 .game-arena:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
@@ -937,6 +987,49 @@ h2 span {
 .game-grave--four { right: 15%; height: 92%; }
 .game-grave--five { left: 48%; height: 48%; }
 
+.level-obstacle {
+  position: absolute;
+  z-index: 4;
+  display: none;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.game-arena--level-two .level-obstacle {
+  display: block;
+}
+
+.level-obstacle--bramble {
+  width: clamp(30px, 4vw, 40px);
+  height: 18px;
+  border: 1px solid #4b3549;
+  background: linear-gradient(135deg, #3b263a, #17121e 72%);
+  box-shadow: 0 0 12px rgb(114 55 104 / 36%);
+  clip-path: polygon(0 45%, 16% 18%, 24% 42%, 36% 0, 47% 38%, 61% 8%, 69% 44%, 84% 15%, 100% 55%, 86% 85%, 65% 72%, 48% 100%, 30% 71%, 12% 94%);
+}
+
+.level-obstacle--fallen-stone {
+  width: clamp(24px, 4vw, 42px);
+  height: 17px;
+  border: 1px solid #48454d;
+  border-radius: 7px 10px 4px 4px;
+  background: linear-gradient(155deg, #57535b, #24232b 70%);
+  box-shadow: 0 5px 8px rgb(0 0 0 / 52%), 0 0 10px rgb(121 91 133 / 24%);
+  rotate: -8deg;
+}
+
+.level-obstacle--fallen-stone::after {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 8px;
+  height: 7px;
+  border: 1px solid #827a88;
+  border-bottom: 0;
+  content: "";
+  transform: translateX(-50%);
+}
+
 .ghost-zone {
   position: absolute;
   z-index: 4;
@@ -959,6 +1052,42 @@ h2 span {
 
 .ghost-zone + .ghost-zone + .ghost-zone {
   animation-delay: -2.2s;
+}
+
+.game-arena:not(.game-arena--level-two) .ghost-zone[data-level="2"],
+.game-arena--level-two .ghost-zone[data-level="1"] {
+  display: none;
+}
+
+.game-arena--level-two .ghost-zone--level-two {
+  border-color: rgb(173 93 153 / 52%);
+  background: radial-gradient(circle, rgb(112 47 108 / 32%), rgb(62 34 74 / 16%) 52%, transparent 73%);
+  box-shadow: inset 0 0 18px rgb(202 108 175 / 18%), 0 0 25px rgb(157 71 145 / 27%);
+}
+
+.game-arena--level-two .ghost-zone__wraith {
+  border-color: rgb(217 167 202 / 52%);
+  background: linear-gradient(180deg, rgb(186 136 182 / 76%), rgb(112 77 132 / 34%) 72%, transparent);
+  filter: drop-shadow(0 0 9px rgb(189 104 183 / 70%));
+}
+
+.game-arena--level-two .ghost-zone__wraith::before {
+  background: #f2bacb;
+  box-shadow: 9px 0 #f2bacb, 0 0 8px #e58ab7, 9px 0 8px #e58ab7;
+}
+
+.game-arena--level-two .ghost-zone--lurker .ghost-zone__wraith {
+  width: 34px;
+  height: 29px;
+  border-radius: 60% 60% 45% 45%;
+  background: linear-gradient(180deg, rgb(146 122 163 / 72%), rgb(66 51 85 / 28%) 80%, transparent);
+}
+
+.game-arena--level-two .ghost-zone--watcher .ghost-zone__wraith {
+  width: 22px;
+  height: 48px;
+  border-radius: 48% 48% 25% 25%;
+  background: linear-gradient(180deg, rgb(124 102 142 / 52%), rgb(52 45 67 / 24%) 82%, transparent);
 }
 
 .ghost-zone__wraith {

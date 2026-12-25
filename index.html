@@ -86,14 +86,14 @@
               </div>
               <span class="chapter-card__status">ENTER</span>
             </button>
-            <article class="chapter-card chapter-card--sealed" aria-disabled="true">
+            <button class="chapter-card chapter-card--open" id="enter-level-2" type="button">
               <span class="chapter-card__number">02</span>
               <div class="chapter-card__details">
                 <h3>The Hollow</h3>
-                <p>Something stirs beneath the earth.</p>
+                <p>The paths narrow and the dead awaken.</p>
               </div>
-              <span class="chapter-card__status">SEALED</span>
-            </article>
+              <span class="chapter-card__status">ENTER</span>
+            </button>
             <article class="chapter-card chapter-card--sealed" aria-disabled="true">
               <span class="chapter-card__number">03</span>
               <div class="chapter-card__details">
@@ -103,7 +103,7 @@
               <span class="chapter-card__status">SEALED</span>
             </article>
           </div>
-          <p class="phase-note">PHASE 2 · SELECT THE GATE TO MOVE</p>
+          <p class="phase-note">PHASE 11 · TWO CHAPTERS OPEN</p>
         </div>
       </section>
 
@@ -119,11 +119,11 @@
               <span aria-hidden="true">←</span> CHAPTERS
             </button>
             <div class="game-hud__title">
-              <p class="eyebrow">CHAPTER 01</p>
+              <p class="eyebrow" id="chapter-label">CHAPTER 01</p>
               <h2 id="level-title">THE GATE</h2>
             </div>
             <div class="game-hud__actions">
-              <span class="phase-badge">PHASE 10</span>
+              <span class="phase-badge">PHASE 11</span>
               <button
                 class="pause-button"
                 id="pause-button"
@@ -197,6 +197,22 @@
               <span class="game-grave game-grave--five"></span>
             </div>
             <div
+              class="level-obstacle level-obstacle--bramble"
+              data-level="2"
+              data-x="0.52"
+              data-y="0.64"
+              data-name="thorn bramble"
+              aria-hidden="true"
+            ></div>
+            <div
+              class="level-obstacle level-obstacle--fallen-stone"
+              data-level="2"
+              data-x="0.49"
+              data-y="0.82"
+              data-name="fallen grave marker"
+              aria-hidden="true"
+            ></div>
+            <div
               class="collectible collectible--key"
               data-x="0.40"
               data-y="0.75"
@@ -240,6 +256,7 @@
             </div>
             <div
               class="ghost-zone"
+              data-level="1"
               data-x="0.42"
               data-y="0.62"
               aria-hidden="true"
@@ -247,7 +264,38 @@
               <span class="ghost-zone__wraith"></span>
             </div>
             <div
+              class="ghost-zone ghost-zone--level-two ghost-zone--wailer"
+              data-level="2"
+              data-x="0.36"
+              data-y="0.57"
+              data-name="Wailer"
+              aria-hidden="true"
+            >
+              <span class="ghost-zone__wraith"></span>
+            </div>
+            <div
+              class="ghost-zone ghost-zone--level-two ghost-zone--lurker"
+              data-level="2"
+              data-x="0.65"
+              data-y="0.61"
+              data-name="Hollow Lurker"
+              aria-hidden="true"
+            >
+              <span class="ghost-zone__wraith"></span>
+            </div>
+            <div
+              class="ghost-zone ghost-zone--level-two ghost-zone--watcher"
+              data-level="2"
+              data-x="0.50"
+              data-y="0.47"
+              data-name="Grave Watcher"
+              aria-hidden="true"
+            >
+              <span class="ghost-zone__wraith"></span>
+            </div>
+            <div
               class="ghost-zone"
+              data-level="1"
               data-x="0.58"
               data-y="0.62"
               aria-hidden="true"
@@ -256,6 +304,7 @@
             </div>
             <div
               class="ghost-zone"
+              data-level="1"
               data-x="0.50"
               data-y="0.58"
               aria-hidden="true"
@@ -340,9 +389,9 @@
         hidden
       >
         <div class="completion-card">
-          <p class="eyebrow">THE GATE REMEMBERS YOUR NAME</p>
-          <h2 id="level-complete-title">LEVEL ONE <span>COMPLETE</span></h2>
-          <p class="completion-copy">
+          <p class="eyebrow" id="completion-eyebrow">THE GATE REMEMBERS YOUR NAME</p>
+          <h2 id="level-complete-title"><span id="completion-level-label">LEVEL ONE</span> <span>COMPLETE</span></h2>
+          <p class="completion-copy" id="completion-copy">
             The three keys turn. The cemetery releases its hold—for now.
           </p>
           <div class="completion-score">
