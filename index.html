@@ -114,7 +114,7 @@
               <p class="eyebrow">CHAPTER 01</p>
               <h2 id="level-title">THE GATE</h2>
             </div>
-            <span class="phase-badge">PHASE 2</span>
+            <span class="phase-badge">PHASE 4</span>
           </header>
           <div
             class="game-arena"
@@ -129,13 +129,37 @@
             <div class="game-tree game-tree--left" aria-hidden="true"></div>
             <div class="game-tree game-tree--right" aria-hidden="true"></div>
             <div class="game-light" aria-hidden="true"></div>
-            <div class="game-path" aria-hidden="true"></div>
+            <div class="game-path" id="shifting-path" aria-hidden="true"></div>
             <div class="game-graves" aria-hidden="true">
               <span class="game-grave game-grave--one"></span>
               <span class="game-grave game-grave--two"></span>
               <span class="game-grave game-grave--three"></span>
               <span class="game-grave game-grave--four"></span>
               <span class="game-grave game-grave--five"></span>
+            </div>
+            <div
+              class="ghost-zone"
+              data-x="0.42"
+              data-y="0.65"
+              aria-hidden="true"
+            >
+              <span class="ghost-zone__wraith"></span>
+            </div>
+            <div
+              class="ghost-zone"
+              data-x="0.58"
+              data-y="0.65"
+              aria-hidden="true"
+            >
+              <span class="ghost-zone__wraith"></span>
+            </div>
+            <div
+              class="ghost-zone"
+              data-x="0.50"
+              data-y="0.58"
+              aria-hidden="true"
+            >
+              <span class="ghost-zone__wraith"></span>
             </div>
             <div class="game-fog game-fog--distant" aria-hidden="true"></div>
             <div class="game-fog game-fog--middle" aria-hidden="true"></div>
@@ -158,6 +182,9 @@
             <span class="instructions-or">OR</span>
             <span>↑</span><span>←</span><span>↓</span><span>→</span>
             <span class="instructions-label">TO MOVE</span>
+          </p>
+          <p class="game-status" id="game-status" role="status" aria-live="polite">
+            Follow the shifting path. Avoid the ghost zones.
           </p>
         </div>
       </section>

@@ -6,15 +6,27 @@ const backButton = document.querySelector("#back-button");
 const enterLevelButton = document.querySelector("#enter-level");
 const exitLevelButton = document.querySelector("#exit-level");
 const gameArena = document.querySelector("#game-arena");
+const shiftingPath = document.querySelector("#shifting-path");
 const player = document.querySelector("#player");
+const gameStatus = document.querySelector("#game-status");
 const announcement = document.querySelector("#screen-announcement");
 const movementKeys = new Set();
 const movementSpeed = 220;
+const ghostZones = Array.from(document.querySelectorAll(".ghost-zone"), (element) => ({
+  element,
+  x: Number(element.dataset.x),
+  y: Number(element.dataset.y),
+}));
 
 let playerX = 0;
 let playerY = 0;
+let pathShift = 0;
+let gameStartedAt = 0;
 let previousFrameTime = 0;
 let animationFrameId = 0;
+let offPathSince = 0;
+let nextImpactAt = 0;
+let stunnedUntil = 0;
 
 function showScreen(screenToShow, screenToHide, announcementText) {
   screenToHide.hidden = true;
@@ -22,20 +34,89 @@ function showScreen(screenToShow, screenToHide, announcementText) {
   announcement.textContent = announcementText;
 }
 
-function placePlayerAtCenter() {
-  playerX = gameArena.clientWidth / 2;
-  playerY = gameArena.clientHeight * 0.72;
+function setGameStatus(message) {
+  if (gameStatus.textContent !== message) {
+    gameStatus.textContent = message;
+  }
+}
+
+function setPlayerPosition(x, y) {
+  playerX = x;
+  playerY = y;
   player.style.left = `${playerX}px`;
   player.style.top = `${playerY}px`;
+}
+
+function placePlayerAtCenter() {
+  setPlayerPosition(gameArena.clientWidth / 2 + pathShift, gameArena.clientHeight * 0.72);
 }
 
 function keepPlayerInBounds() {
   const halfWidth = player.offsetWidth / 2;
   const halfHeight = player.offsetHeight / 2;
-  playerX = Math.max(halfWidth, Math.min(gameArena.clientWidth - halfWidth, playerX));
-  playerY = Math.max(halfHeight, Math.min(gameArena.clientHeight - halfHeight, playerY));
-  player.style.left = `${playerX}px`;
-  player.style.top = `${playerY}px`;
+  setPlayerPosition(
+    Math.max(halfWidth, Math.min(gameArena.clientWidth - halfWidth, playerX)),
+    Math.max(halfHeight, Math.min(gameArena.clientHeight - halfHeight, playerY)),
+  );
+}
+
+function updateEnvironment(timestamp) {
+  if (!gameStartedAt) {
+    gameStartedAt = timestamp;
+  }
+
+  const elapsed = (timestamp - gameStartedAt) / 1000;
+  const width = gameArena.clientWidth;
+  const height = gameArena.clientHeight;
+  pathShift = Math.sin(elapsed * 0.55) * width * 0.035;
+  shiftingPath.style.transform = `translateX(${pathShift}px)`;
+  gameArena.style.setProperty("--path-shift", `${pathShift}px`);
+
+  for (const zone of ghostZones) {
+    zone.element.style.left = `${width * zone.x}px`;
+    zone.element.style.top = `${height * zone.y}px`;
+  }
+}
+
+function isPlayerOnPath() {
+  const width = gameArena.clientWidth;
+  const height = gameArena.clientHeight;
+  const pathTop = height * 0.57;
+  const pathHeight = height * 0.67;
+  const playerFeet = playerY + player.offsetHeight * 0.35;
+  const progress = (playerFeet - pathTop) / pathHeight;
+
+  if (progress < 0) {
+    return false;
+  }
+
+  const pathWidth = width * 0.58;
+  const safeHalfWidth = pathWidth * (0.15 + 0.35 * Math.min(progress, 1)) - 13;
+  return safeHalfWidth > 0 && Math.abs(playerX - (width / 2 + pathShift)) <= safeHalfWidth;
+}
+
+function returnToCheckpoint(message, timestamp) {
+  placePlayerAtCenter();
+  offPathSince = 0;
+  nextImpactAt = timestamp + 1100;
+  stunnedUntil = timestamp + 700;
+  setGameStatus(message);
+}
+
+function handleGhostCollisions(timestamp) {
+  if (timestamp < nextImpactAt) {
+    return false;
+  }
+
+  for (const zone of ghostZones) {
+    const distance = Math.hypot(playerX - zone.x * gameArena.clientWidth, playerY - zone.y * gameArena.clientHeight);
+    if (distance < 36) {
+      returnToCheckpoint("A ghost caught you. Back at the gate—watch the path.", timestamp);
+      return true;
+    }
+  }
+
+  return false;
 }
 
 function updatePlayer(timestamp) {
@@ -44,6 +125,7 @@ function updatePlayer(timestamp) {
     return;
   }
 
+  updateEnvironment(timestamp);
   const elapsed = previousFrameTime
     ? Math.min((timestamp - previousFrameTime) / 1000, 0.05)
     : 0;
@@ -63,12 +145,35 @@ function updatePlayer(timestamp) {
     keepPlayerInBounds();
   }
 
+  if (!handleGhostCollisions(timestamp)) {
+    if (isPlayerOnPath()) {
+      offPathSince = 0;
+      if (gameStatus.textContent.startsWith("The path is shifting")) {
+        setGameStatus("Follow the shifting path. Avoid the ghost zones.");
+      }
+    } else {
+      if (!offPathSince) {
+        offPathSince = timestamp;
+        setGameStatus("The path is shifting. Move back onto the stone trail.");
+      } else if (timestamp - offPathSince > 1100 && timestamp >= nextImpactAt) {
+        returnToCheckpoint("You lost the path. Returned to the gate.", timestamp);
+      }
+    }
+  }
+
+  player.classList.toggle("player--stunned", timestamp < stunnedUntil);
   player.classList.toggle("player--moving", magnitude > 0);
   gameArena.classList.toggle("game-arena--moving", magnitude > 0);
   animationFrameId = requestAnimationFrame(updatePlayer);
 }
 
 function startMovement() {
+  pathShift = 0;
+  gameStartedAt = 0;
+  offPathSince = 0;
+  nextImpactAt = 0;
+  stunnedUntil = 0;
+  setGameStatus("Follow the shifting path. Avoid the ghost zones.");
   placePlayerAtCenter();
   movementKeys.clear();
   previousFrameTime = 0;
@@ -80,8 +185,12 @@ function startMovement() {
 function stopMovement() {
   movementKeys.clear();
   player.classList.remove("player--moving");
+  player.classList.remove("player--stunned");
   gameArena.classList.remove("game-arena--moving");
+  shiftingPath.style.transform = "translateX(0)";
+  gameArena.style.setProperty("--path-shift", "0px");
   previousFrameTime = 0;
+  gameStartedAt = 0;
   cancelAnimationFrame(animationFrameId);
   animationFrameId = 0;
 }
