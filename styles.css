@@ -2572,3 +2572,129 @@ h2 span {
     inset 0 0 85px rgb(6 14 28 / 82%),
     0 20px 54px rgb(0 0 0 / 75%);
 }
+
+/* Phase 22: Character Animations */
+.player {
+  animation: player-idle-breathe 2.4s ease-in-out infinite;
+  transition: transform 120ms ease;
+}
+
+.player--moving {
+  animation: player-walk-bob 280ms ease-in-out infinite;
+}
+
+.player--scared {
+  animation: player-scared-shiver 140ms steps(2, end) infinite;
+}
+
+@keyframes player-idle-breathe {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(-50%, -52%) scale(1.03);
+  }
+}
+
+@keyframes player-walk-bob {
+  0%, 100% {
+    transform: translate(-50%, -50%) rotate(-3deg) scale(1.02);
+  }
+  50% {
+    transform: translate(-50%, -56%) rotate(3deg) scale(1.06);
+  }
+}
+
+@keyframes player-scared-shiver {
+  0% {
+    transform: translate(-52%, -50%) scale(0.98);
+  }
+  50% {
+    transform: translate(-48%, -50%) scale(1.02);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.ghost-zone__wraith {
+  animation: ghost-float-base 3.2s ease-in-out infinite;
+}
+
+.ghost-zone--banshee .ghost-zone__wraith {
+  animation: ghost-banshee-swoop 2.2s ease-in-out infinite;
+}
+
+.ghost-zone--hollow-shade .ghost-zone__wraith {
+  animation: ghost-shade-pulse 2.6s ease-in-out infinite;
+}
+
+.ghost-zone--forest-wisp .ghost-zone__wraith {
+  animation: ghost-wisp-flicker 1.9s ease-in-out infinite;
+}
+
+@keyframes ghost-float-base {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-6px) scale(1.04);
+  }
+}
+
+@keyframes ghost-banshee-swoop {
+  0%, 100% {
+    transform: translateY(0) rotate(-4deg) scale(1);
+  }
+  50% {
+    transform: translateY(-8px) rotate(4deg) scale(1.08);
+  }
+}
+
+@keyframes ghost-shade-pulse {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.98;
+  }
+}
+
+@keyframes ghost-wisp-flicker {
+  0%, 100% {
+    transform: translateY(0) scale(0.92);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translateY(-5px) scale(1.1);
+    opacity: 1;
+  }
+}
+
+.level-boss--telegraph .level-boss__wraith {
+  animation: boss-telegraph-charge 450ms ease-in-out infinite alternate;
+}
+
+.level-boss--strike .level-boss__wraith {
+  animation: boss-strike-lunge 260ms ease-out forwards;
+}
+
+@keyframes boss-telegraph-charge {
+  0% {
+    transform: scale(1) translateY(0);
+  }
+  100% {
+    transform: scale(1.1) translateY(-6px);
+  }
+}
+
+@keyframes boss-strike-lunge {
+  0% {
+    transform: scale(1.1) translateY(-6px);
+  }
+  100% {
+    transform: scale(1.18) translateY(8px);
+  }
+}

@@ -463,6 +463,8 @@ function updateBossEncounter(timestamp) {
   const bossStrikeY = phase === "strike" ? 0.035 : 0;
   levelBoss.style.left = `${width * (0.5 + bossDriftX)}px`;
   levelBoss.style.top = `${height * (0.52 + bossStrikeY)}px`;
+  levelBoss.classList.toggle("level-boss--telegraph", phase === "telegraph");
+  levelBoss.classList.toggle("level-boss--strike", phase === "strike");
   levelBoss.classList.toggle("level-boss--vulnerable", phase === "recover");
   levelBoss.classList.toggle("level-boss--struck", timestamp < bossHitUntil);
   bossPhaseLabel.textContent = phase === "telegraph"
@@ -975,6 +977,8 @@ function setPlayerPosition(x, y) {
   playerY = y;
   player.style.left = `${playerX}px`;
   player.style.top = `${playerY}px`;
+  player.classList.toggle("player--moving", moveX !== 0 || moveY !== 0);
+  player.classList.toggle("player--scared", health <= 40 || timestamp < stunnedUntil);
   player.classList.toggle("player--invulnerable", timestamp < nextImpactAt);
 }
 
