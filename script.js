@@ -62,8 +62,8 @@ const levelConfigs = {
     completionTitle: "LEVEL TWO",
     completionEyebrow: "THE HOLLOW FALLS SILENT",
     completionCopy: "The Hollow falls silent. The dead have not forgotten you.",
-    status: "Find 3 keys in the shifting Hollow. Dodge the wraiths and cursed debris.",
-    arenaDescription: "The Hollow cemetery. Move with WASD or the arrow keys, find three keys, avoid wraiths, and dodge cursed obstacles.",
+    status: "Find 3 keys, dodge the moving hazards, and uncover secret paths (E).",
+    arenaDescription: "The Hollow cemetery. Move with WASD or the arrow keys, find three keys, dodge moving obstacles and wraiths, and press E near a revealed secret path.",
     pathWidth: 0.5,
     shiftAmplitude: 0.05,
     shiftSpeed: 0.9,
@@ -75,18 +75,39 @@ const ghostZones = Array.from(document.querySelectorAll(".ghost-zone"), (element
   element,
   level: Number(element.dataset.level || 1),
   name: element.dataset.name || "ghost",
+  behavior: element.dataset.behavior || "patrol",
   baseX: Number(element.dataset.x),
   baseY: Number(element.dataset.y),
+  alternateX: Number(element.dataset.altX || element.dataset.x),
+  alternateY: Number(element.dataset.altY || element.dataset.y),
+  blinkPeriod: Number(element.dataset.period || 4),
   phase: index * 2.1,
   x: Number(element.dataset.x),
   y: Number(element.dataset.y),
+  phasing: false,
+  lastUpdatedAt: 0,
 }));
-const obstacles = Array.from(document.querySelectorAll(".level-obstacle"), (element) => ({
+const obstacles = Array.from(document.querySelectorAll(".level-obstacle"), (element, index) => ({
   element,
   level: Number(element.dataset.level),
   name: element.dataset.name,
+  baseX: Number(element.dataset.x),
+  baseY: Number(element.dataset.y),
+  driftX: Number(element.dataset.driftX || 0),
+  driftY: Number(element.dataset.driftY || 0),
+  phase: index * 1.7,
   x: Number(element.dataset.x),
   y: Number(element.dataset.y),
+}));
+const secretPassages = Array.from(document.querySelectorAll(".secret-passage"), (element) => ({
+  element,
+  level: Number(element.dataset.level),
+  name: element.dataset.name,
+  entryX: Number(element.dataset.entryX),
+  entryY: Number(element.dataset.entryY),
+  exitX: Number(element.dataset.exitX),
+  exitY: Number(element.dataset.exitY),
+  revealed: false,
 }));
 const keyItems = Array.from(document.querySelectorAll(".collectible--key"), (element) => ({
   element,
@@ -105,6 +126,7 @@ const treasureSites = Array.from(document.querySelectorAll(".treasure-site"), (e
 const collectibleItems = [...keyItems, ...treasureSites];
 let activeGhostZones = ghostZones.filter((zone) => zone.level === 1);
 let activeObstacles = [];
+let activeSecretPassages = [];
 
 let playerX = 0;
 let playerY = 0;
@@ -191,6 +213,28 @@ function resetCollectibles() {
   updateCollectionHud();
 }
 
+function resetSecretPassages() {
+  for (const passage of secretPassages) {
+    passage.revealed = false;
+    passage.element.classList.remove("secret-passage--revealed");
+  }
+}
+
+function resetActiveHazards() {
+  for (const zone of activeGhostZones) {
+    zone.x = zone.baseX;
+    zone.y = zone.baseY;
+    zone.phasing = false;
+    zone.lastUpdatedAt = 0;
+    zone.element.classList.remove("ghost-zone--phasing");
+  }
+
+  for (const obstacle of activeObstacles) {
+    obstacle.x = obstacle.baseX;
+    obstacle.y = obstacle.baseY;
+  }
+}
+
 function configureLevel(level) {
   currentLevel = level;
   const config = levelConfigs[level];
@@ -200,6 +244,9 @@ function configureLevel(level) {
   gameArena.classList.toggle("game-arena--level-two", level === 2);
   activeGhostZones = ghostZones.filter((zone) => zone.level === level);
   activeObstacles = obstacles.filter((obstacle) => obstacle.level === level);
+  activeSecretPassages = secretPassages.filter((passage) => passage.level === level);
+  resetActiveHazards();
+
   setGameStatus(config.status);
 }
 
@@ -561,15 +608,53 @@ function updateEnvironment(timestamp) {
   gameArena.style.setProperty("--path-shift", `${pathShift}px`);
 
   for (const zone of activeGhostZones) {
-    zone.x = zone.baseX + Math.sin(elapsed * 0.7 + zone.phase) * 0.018;
-    zone.y = zone.baseY + Math.cos(elapsed * 0.9 + zone.phase) * 0.012;
+    if (zone.behavior === "stalker") {
+      const delta = zone.lastUpdatedAt
+        ? Math.min((timestamp - zone.lastUpdatedAt) / 1000, 0.05)
+        : 0;
+      zone.lastUpdatedAt = timestamp;
+      const targetX = Math.abs(playerY / height - zone.baseY) < 0.035
+        ? playerX / width
+        : zone.baseX + Math.sin(elapsed * 0.7 + zone.phase) * 0.018;
+      zone.x += (targetX - zone.x) * Math.min(delta * 0.65, 1);
+      zone.y = zone.baseY + Math.cos(elapsed * 0.9 + zone.phase) * 0.012;
+      zone.phasing = false;
+    } else if (zone.behavior === "blink") {
+      const cycle = elapsed % zone.blinkPeriod;
+      const alternatePosition = Math.floor(elapsed / zone.blinkPeriod) % 2 === 1;
+      zone.phasing = cycle >= zone.blinkPeriod - 0.45;
+      zone.x = (alternatePosition ? zone.alternateX : zone.baseX)
+        + Math.sin(elapsed * 0.7 + zone.phase) * 0.008;
+      zone.y = (alternatePosition ? zone.alternateY : zone.baseY)
+        + Math.cos(elapsed * 0.9 + zone.phase) * 0.008;
+    } else {
+      zone.x = zone.baseX + Math.sin(elapsed * 0.7 + zone.phase) * 0.018;
+      zone.y = zone.baseY + Math.cos(elapsed * 0.9 + zone.phase) * 0.012;
+      zone.phasing = false;
+    }
+    zone.element.classList.toggle("ghost-zone--phasing", zone.phasing);
     zone.element.style.left = `${width * zone.x}px`;
     zone.element.style.top = `${height * zone.y}px`;
   }
 
   for (const obstacle of activeObstacles) {
+    obstacle.x = obstacle.baseX + Math.sin(elapsed * 0.85 + obstacle.phase) * obstacle.driftX;
+    obstacle.y = obstacle.baseY + Math.cos(elapsed * 0.7 + obstacle.phase) * obstacle.driftY;
     obstacle.element.style.left = `${width * obstacle.x}px`;
     obstacle.element.style.top = `${height * obstacle.y}px`;
+  }
+
+  for (const passage of activeSecretPassages) {
+    const entryX = passage.entryX * width;
+    const entryY = passage.entryY * height;
+    const exitX = passage.exitX * width;
+    const exitY = passage.exitY * height;
+    passage.element.style.setProperty("--entry-x", `${entryX}px`);
+    passage.element.style.setProperty("--entry-y", `${entryY}px`);
+    passage.element.style.setProperty("--exit-x", `${exitX}px`);
+    passage.element.style.setProperty("--exit-y", `${exitY}px`);
+    passage.element.style.setProperty("--route-length", `${Math.hypot(exitX - entryX, exitY - entryY)}px`);
+    passage.element.style.setProperty("--route-angle", `${Math.atan2(exitY - entryY, exitX - entryX)}rad`);
   }
 
   for (const item of collectibleItems) {
@@ -624,12 +709,63 @@ function returnToCheckpoint(message, timestamp, damage = 50) {
   return true;
 }
 
+function revealNearbySecretPassages() {
+  if (currentLevel !== 2) {
+    return;
+  }
+
+  for (const passage of activeSecretPassages) {
+    const distance = Math.hypot(
+      playerX - passage.entryX * gameArena.clientWidth,
+      playerY - passage.entryY * gameArena.clientHeight,
+    );
+    if (!passage.revealed && distance <= 54) {
+      passage.revealed = true;
+      passage.element.classList.add("secret-passage--revealed");
+      setGameStatus(`A hidden passage stirs: ${passage.name}. Press E nearby to travel.`);
+      announcement.textContent = `${passage.name} discovered. Press E near its entrance to use it.`;
+    }
+  }
+}
+
+function useNearbySecretPassage(timestamp) {
+  const passage = activeSecretPassages
+    .filter((candidate) => candidate.revealed)
+    .map((candidate) => ({
+      candidate,
+      distance: Math.hypot(
+        playerX - candidate.entryX * gameArena.clientWidth,
+        playerY - candidate.entryY * gameArena.clientHeight,
+      ),
+    }))
+    .filter(({ distance }) => distance <= 48)
+    .sort((first, second) => first.distance - second.distance)[0]?.candidate;
+
+  if (!passage) {
+    return;
+  }
+
+  movementKeys.clear();
+  setPlayerPosition(
+    passage.exitX * gameArena.clientWidth,
+    passage.exitY * gameArena.clientHeight,
+  );
+  keepPlayerInBounds();
+  offPathSince = 0;
+  nextImpactAt = Math.max(nextImpactAt, timestamp + 650);
+  setGameStatus(`The ${passage.name} carries you to a hidden trail.`);
+  announcement.textContent = `Travelled through the ${passage.name}.`;
+}
+
 function handleGhostCollisions(timestamp) {
   if (timestamp < nextImpactAt) {
     return false;
   }
 
   for (const zone of activeGhostZones) {
+    if (zone.phasing) {
+      continue;
+    }
     const distance = Math.hypot(playerX - zone.x * gameArena.clientWidth, playerY - zone.y * gameArena.clientHeight);
     if (distance < (currentLevel === 2 ? 40 : 36)) {
       playGhostSound(timestamp);
@@ -713,6 +849,7 @@ function updatePlayer(timestamp) {
     }
   }
 
+  revealNearbySecretPassages();
   if (gameScreen.hidden) {
     return;
   }
@@ -736,6 +873,7 @@ function startMovement() {
   gameArena.classList.remove("game-arena--paused");
   pathShift = 0;
   gameStartedAt = 0;
+  resetActiveHazards();
   offPathSince = 0;
   nextImpactAt = 0;
   stunnedUntil = 0;
@@ -773,6 +911,7 @@ function restartRun() {
   lives = startingLives;
   updateVitals();
   resetCollectibles();
+  resetSecretPassages();
   showScreen(gameScreen, gameOverScreen, "A new attempt begins at the cemetery gate.");
   startMovement();
 }
@@ -783,6 +922,7 @@ function restartPausedRun() {
   lives = startingLives;
   updateVitals();
   resetCollectibles();
+  resetSecretPassages();
   setGameStatus(`Level restarted. ${levelConfigs[currentLevel].status}`);
   startMovement();
   announcement.textContent = "Level restarted with full health and three lives.";
@@ -815,6 +955,7 @@ function enterLevel(level) {
     lives = startingLives;
     updateVitals();
     resetCollectibles();
+    resetSecretPassages();
   }
   showScreen(
     gameScreen,
@@ -876,6 +1017,14 @@ window.addEventListener("keydown", (event) => {
       const direction = event.shiftKey ? -1 : 1;
       const nextIndex = (currentIndex + direction + pauseControls.length) % pauseControls.length;
       pauseControls[nextIndex].focus();
+    }
+    return;
+  }
+
+  if (key === "e" && currentLevel === 2) {
+    event.preventDefault();
+    if (!event.repeat) {
+      useNearbySecretPassage(performance.now());
     }
     return;
   }

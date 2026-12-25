@@ -103,7 +103,7 @@
               <span class="chapter-card__status">SEALED</span>
             </article>
           </div>
-          <p class="phase-note">PHASE 11 · TWO CHAPTERS OPEN</p>
+          <p class="phase-note">PHASE 12 · TWO CHAPTERS OPEN</p>
         </div>
       </section>
 
@@ -123,7 +123,7 @@
               <h2 id="level-title">THE GATE</h2>
             </div>
             <div class="game-hud__actions">
-              <span class="phase-badge">PHASE 11</span>
+              <span class="phase-badge">PHASE 12</span>
               <button
                 class="pause-button"
                 id="pause-button"
@@ -201,6 +201,8 @@
               data-level="2"
               data-x="0.52"
               data-y="0.64"
+              data-drift-x="0.035"
+              data-drift-y="0.01"
               data-name="thorn bramble"
               aria-hidden="true"
             ></div>
@@ -209,9 +211,39 @@
               data-level="2"
               data-x="0.49"
               data-y="0.82"
+              data-drift-x="0.04"
+              data-drift-y="0.01"
               data-name="fallen grave marker"
               aria-hidden="true"
             ></div>
+            <div
+              class="secret-passage"
+              data-level="2"
+              data-name="Briar Tunnel"
+              data-entry-x="0.40"
+              data-entry-y="0.82"
+              data-exit-x="0.48"
+              data-exit-y="0.70"
+              aria-hidden="true"
+            >
+              <span class="secret-passage__trail"></span>
+              <span class="secret-passage__portal secret-passage__portal--entry"></span>
+              <span class="secret-passage__portal secret-passage__portal--exit"></span>
+            </div>
+            <div
+              class="secret-passage"
+              data-level="2"
+              data-name="Gravekeeper's Cut"
+              data-entry-x="0.60"
+              data-entry-y="0.82"
+              data-exit-x="0.52"
+              data-exit-y="0.70"
+              aria-hidden="true"
+            >
+              <span class="secret-passage__trail"></span>
+              <span class="secret-passage__portal secret-passage__portal--entry"></span>
+              <span class="secret-passage__portal secret-passage__portal--exit"></span>
+            </div>
             <div
               class="collectible collectible--key"
               data-x="0.40"
@@ -289,6 +321,31 @@
               data-x="0.50"
               data-y="0.47"
               data-name="Grave Watcher"
+              aria-hidden="true"
+            >
+              <span class="ghost-zone__wraith"></span>
+            </div>
+            <div
+              class="ghost-zone ghost-zone--level-two ghost-zone--stalker"
+              data-level="2"
+              data-x="0.34"
+              data-y="0.64"
+              data-behavior="stalker"
+              data-name="Mourner"
+              aria-hidden="true"
+            >
+              <span class="ghost-zone__wraith"></span>
+            </div>
+            <div
+              class="ghost-zone ghost-zone--level-two ghost-zone--blinker"
+              data-level="2"
+              data-x="0.66"
+              data-y="0.70"
+              data-alt-x="0.35"
+              data-alt-y="0.61"
+              data-period="4.2"
+              data-behavior="blink"
+              data-name="Blinking Shade"
               aria-hidden="true"
             >
               <span class="ghost-zone__wraith"></span>
