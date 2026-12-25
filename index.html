@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Enter the fog and find your way through CEMETERY PATH."
+    />
+    <meta name="theme-color" content="#090d0d" />
+    <title>CEMETERY PATH — A 2D Horror Game</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <main class="game-shell">
+      <div class="scene" aria-hidden="true">
+        <div class="moon"></div>
+        <div class="distant-trees distant-trees--left"></div>
+        <div class="distant-trees distant-trees--right"></div>
+        <div class="graveyard">
+          <span class="grave grave--one"></span>
+          <span class="grave grave--two"></span>
+          <span class="grave grave--three"></span>
+          <span class="grave grave--four"></span>
+          <span class="grave grave--five"></span>
+          <span class="grave grave--six"></span>
+        </div>
+        <div class="path"></div>
+        <div class="fog fog--one"></div>
+        <div class="fog fog--two"></div>
+        <div class="vignette"></div>
+      </div>
+
+      <header class="topbar">
+        <a class="wordmark" href="#" aria-label="Cemetery Path home">
+          <span class="wordmark__mark" aria-hidden="true">✦</span>
+          CEMETERY <span>PATH</span>
+        </a>
+        <p class="topbar__note">A story told after dark</p>
+      </header>
+
+      <section class="screen screen--title" id="title-screen" aria-labelledby="game-title">
+        <div class="title-content">
+          <p class="eyebrow"><span></span> A 2D HORROR ADVENTURE <span></span></p>
+          <h1 id="game-title">CEMETERY<br /><span>PATH</span></h1>
+          <p class="title-copy">
+            The gate was open when you arrived.<br />
+            It won't be when you leave.
+          </p>
+          <button class="button button--start" id="start-button" type="button">
+            <span>START GAME</span>
+            <span class="button__arrow" aria-hidden="true">→</span>
+          </button>
+          <p class="chapter-count">THREE CHAPTERS. ONE WAY OUT.</p>
+        </div>
+        <p class="screen-caption">THE OLD GROUNDS · EST. 1891</p>
+      </section>
+
+      <section
+        class="screen screen--chapters"
+        id="chapter-screen"
+        aria-labelledby="chapter-title"
+        hidden
+      >
+        <div class="chapter-content">
+          <button class="back-button" id="back-button" type="button">
+            <span aria-hidden="true">←</span> BACK
+          </button>
+          <p class="eyebrow">CHOOSE YOUR PATH</p>
+          <h2 id="chapter-title">THE NIGHT HAS <span>THREE</span> CHAPTERS</h2>
+          <div class="chapter-list">
+            <article class="chapter-card chapter-card--open">
+              <span class="chapter-card__number">01</span>
+              <div class="chapter-card__details">
+                <h3>The Gate</h3>
+                <p>Every journey begins somewhere.</p>
+              </div>
+              <span class="chapter-card__status">COMING SOON</span>
+            </article>
+            <article class="chapter-card chapter-card--sealed" aria-disabled="true">
+              <span class="chapter-card__number">02</span>
+              <div class="chapter-card__details">
+                <h3>The Hollow</h3>
+                <p>Something stirs beneath the earth.</p>
+              </div>
+              <span class="chapter-card__status">SEALED</span>
+            </article>
+            <article class="chapter-card chapter-card--sealed" aria-disabled="true">
+              <span class="chapter-card__number">03</span>
+              <div class="chapter-card__details">
+                <h3>The Last Light</h3>
+                <p>Some secrets refuse to stay buried.</p>
+              </div>
+              <span class="chapter-card__status">SEALED</span>
+            </article>
+          </div>
+          <p class="phase-note">PHASE 1 · THE GROUNDS ARE WAITING</p>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>WALK SOFTLY</span>
+        <span class="footer__dot" aria-hidden="true"></span>
+        <span>YOU ARE NOT ALONE</span>
+      </footer>
+      <p class="screen-reader-only" id="screen-announcement" aria-live="polite"></p>
+    </main>
+  </body>
+</html>
