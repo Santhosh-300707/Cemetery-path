@@ -123,7 +123,7 @@
               <h2 id="level-title">THE GATE</h2>
             </div>
             <div class="game-hud__actions">
-              <span class="phase-badge">PHASE 8</span>
+              <span class="phase-badge">PHASE 9</span>
               <button
                 class="pause-button"
                 id="pause-button"
@@ -152,6 +152,20 @@
                 <span class="health-meter__fill" id="health-fill"></span>
               </div>
             </div>
+            <div class="collectible-widget">
+              <div class="collectible-stat">
+                <span>KEYS</span>
+                <strong id="key-count">0 / 3</strong>
+              </div>
+              <div class="collectible-stat">
+                <span>CACHES</span>
+                <strong id="treasure-count">0 / 2</strong>
+              </div>
+              <div class="collectible-stat">
+                <span>POINTS</span>
+                <strong id="score-count">0</strong>
+              </div>
+            </div>
             <div class="life-widget">
               <span class="vitals-caption">LIVES</span>
               <span class="life-icons" id="lives-display" aria-label="3 lives remaining">
@@ -165,7 +179,7 @@
             class="game-arena"
             id="game-arena"
             role="application"
-            aria-label="The Gate cemetery. Move with WASD or the arrow keys and avoid the roaming ghosts."
+            aria-label="The Gate cemetery. Move with WASD or the arrow keys, collect keys and hidden treasure, and avoid ghosts."
             aria-describedby="movement-instructions game-status"
             tabindex="0"
           >
@@ -181,6 +195,48 @@
               <span class="game-grave game-grave--three"></span>
               <span class="game-grave game-grave--four"></span>
               <span class="game-grave game-grave--five"></span>
+            </div>
+            <div
+              class="collectible collectible--key"
+              data-x="0.40"
+              data-y="0.75"
+              aria-hidden="true"
+            >
+              <span class="collectible-key"></span>
+            </div>
+            <div
+              class="collectible collectible--key"
+              data-x="0.60"
+              data-y="0.75"
+              aria-hidden="true"
+            >
+              <span class="collectible-key"></span>
+            </div>
+            <div
+              class="collectible collectible--key"
+              data-x="0.50"
+              data-y="0.85"
+              aria-hidden="true"
+            >
+              <span class="collectible-key"></span>
+            </div>
+            <div
+              class="treasure-site"
+              data-x="0.36"
+              data-y="0.88"
+              aria-hidden="true"
+            >
+              <span class="burial-mound"></span>
+              <span class="treasure-chest" hidden></span>
+            </div>
+            <div
+              class="treasure-site"
+              data-x="0.64"
+              data-y="0.88"
+              aria-hidden="true"
+            >
+              <span class="burial-mound"></span>
+              <span class="treasure-chest" hidden></span>
             </div>
             <div
               class="ghost-zone"
@@ -229,7 +285,7 @@
             <span class="instructions-label">TO MOVE</span>
           </p>
           <p class="game-status" id="game-status" role="status" aria-live="polite">
-            Follow the shifting path. Avoid the drifting ghosts.
+            Follow the path, collect keys, search for treasure, and avoid ghosts.
           </p>
         </div>
         <div
@@ -266,6 +322,7 @@
           <h2 id="game-over-title">GAME <span>OVER</span></h2>
           <p class="game-over-copy">The cemetery has claimed the last of your light.</p>
           <p class="final-lives" id="final-lives">LIVES REMAINING · 0</p>
+          <p class="final-lives" id="final-score">FINAL SCORE · 0</p>
           <button class="button button--start" id="retry-button" type="button">
             <span>TRY AGAIN</span>
             <span class="button__arrow" aria-hidden="true">↻</span>

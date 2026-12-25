@@ -557,9 +557,10 @@ h2 span {
 }
 
 .player-vitals {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "health collection lives";
   align-items: center;
-  justify-content: space-between;
   gap: 22px;
   margin-bottom: 10px;
   padding: 9px 13px;
@@ -568,7 +569,31 @@ h2 span {
 }
 
 .health-widget {
+  grid-area: health;
   width: min(100%, 260px);
+}
+
+.collectible-widget {
+  display: flex;
+  grid-area: collection;
+  align-items: center;
+  gap: 17px;
+}
+
+.collectible-stat {
+  display: grid;
+  gap: 4px;
+  color: #aeb1a5;
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  text-align: center;
+}
+
+.collectible-stat strong {
+  color: #d4bd98;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
 }
 
 .vitals-caption {
@@ -605,6 +630,7 @@ h2 span {
 }
 
 .life-widget {
+  grid-area: lives;
   display: grid;
   min-width: 90px;
   gap: 4px;
@@ -624,6 +650,123 @@ h2 span {
 
 .life-icon--lost {
   color: #686962;
+}
+
+.collectible {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.collectible--key {
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgb(220 188 117 / 25%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(193 163 103 / 20%), transparent 72%);
+  filter: drop-shadow(0 0 7px rgb(202 173 110 / 56%));
+  animation: key-glimmer 2.6s ease-in-out infinite;
+}
+
+.collectible-key {
+  position: relative;
+  width: 25px;
+  height: 5px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #dfc47d, #947342);
+  transform: rotate(-38deg);
+}
+
+.collectible-key::before {
+  position: absolute;
+  top: -6px;
+  left: -9px;
+  width: 13px;
+  height: 13px;
+  border: 3px solid #c9ab6b;
+  border-radius: 50%;
+  content: "";
+}
+
+.collectible-key::after {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 5px;
+  height: 8px;
+  border-left: 3px solid #c9ab6b;
+  border-bottom: 2px solid #c9ab6b;
+  content: "";
+}
+
+.treasure-site {
+  position: absolute;
+  z-index: 4;
+  width: 48px;
+  height: 40px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.burial-mound {
+  position: absolute;
+  right: 4px;
+  bottom: 3px;
+  left: 4px;
+  height: 18px;
+  border: 1px solid rgb(150 130 91 / 23%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgb(126 111 78 / 28%), rgb(52 56 43 / 9%) 72%, transparent);
+}
+
+.treasure-site--revealed .burial-mound {
+  border-color: rgb(213 181 111 / 58%);
+  box-shadow: 0 0 12px rgb(212 179 105 / 30%);
+  animation: treasure-glow 1.4s ease-in-out infinite alternate;
+}
+
+.treasure-chest {
+  position: absolute;
+  bottom: 10px;
+  left: 13px;
+  width: 22px;
+  height: 16px;
+  border: 1px solid #e2c274;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #b4934b, #72552e);
+  box-shadow: 0 0 14px rgb(228 195 111 / 70%);
+  animation: treasure-appear 300ms ease-out both;
+}
+
+.treasure-chest::before {
+  position: absolute;
+  top: -6px;
+  right: -1px;
+  left: -1px;
+  height: 6px;
+  border: 1px solid #e2c274;
+  border-radius: 4px 4px 1px 1px;
+  background: #9e7a3e;
+  content: "";
+}
+
+.treasure-chest::after {
+  position: absolute;
+  top: 5px;
+  left: 9px;
+  width: 3px;
+  height: 5px;
+  background: #f0dd9f;
+  content: "";
+}
+
+.collectible[hidden],
+.treasure-site[hidden],
+.treasure-chest[hidden] {
+  display: none;
 }
 
 .game-arena {
@@ -1166,6 +1309,21 @@ h2 span {
   margin-bottom: 0;
 }
 
+@keyframes key-glimmer {
+  0%, 100% { opacity: 0.66; scale: 0.96; }
+  50% { opacity: 1; scale: 1.08; }
+}
+
+@keyframes treasure-glow {
+  from { opacity: 0.62; }
+  to { opacity: 1; }
+}
+
+@keyframes treasure-appear {
+  from { opacity: 0; scale: 0.6; }
+  to { opacity: 1; scale: 1; }
+}
+
 @keyframes ghost-zone-pulse {
   0%, 100% { opacity: 0.48; scale: 0.94; }
   50% { opacity: 0.88; scale: 1.06; }
@@ -1263,12 +1421,21 @@ h2 span {
   }
 
   .player-vitals {
-    gap: 14px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "health lives"
+      "collection collection";
+    gap: 10px 14px;
     padding: 8px 10px;
   }
 
   .health-widget {
     width: min(100%, 220px);
+  }
+
+  .collectible-widget {
+    justify-content: space-around;
+    gap: 10px;
   }
 
   .back-button {

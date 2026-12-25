@@ -21,6 +21,10 @@ const healthFill = document.querySelector("#health-fill");
 const healthValue = document.querySelector("#health-value");
 const livesDisplay = document.querySelector("#lives-display");
 const finalLives = document.querySelector("#final-lives");
+const keyCountDisplay = document.querySelector("#key-count");
+const treasureCountDisplay = document.querySelector("#treasure-count");
+const scoreDisplay = document.querySelector("#score-count");
+const finalScore = document.querySelector("#final-score");
 const soundToggle = document.querySelector("#sound-toggle");
 const audioStatus = document.querySelector("#audio-status");
 const announcement = document.querySelector("#screen-announcement");
@@ -35,6 +39,22 @@ const ghostZones = Array.from(document.querySelectorAll(".ghost-zone"), (element
   x: Number(element.dataset.x),
   y: Number(element.dataset.y),
 }));
+const keyItems = Array.from(document.querySelectorAll(".collectible--key"), (element) => ({
+  element,
+  x: Number(element.dataset.x),
+  y: Number(element.dataset.y),
+  collected: false,
+}));
+const treasureSites = Array.from(document.querySelectorAll(".treasure-site"), (element) => ({
+  element,
+  chest: element.querySelector(".treasure-chest"),
+  x: Number(element.dataset.x),
+  y: Number(element.dataset.y),
+  revealed: false,
+  collected: false,
+}));
+const collectibleItems = [...keyItems, ...treasureSites];
+const defaultGameStatus = "Follow the path, collect keys, search for treasure, and avoid ghosts.";
 
 let playerX = 0;
 let playerY = 0;
@@ -47,6 +67,9 @@ let nextImpactAt = 0;
 let stunnedUntil = 0;
 let health = 100;
 let lives = startingLives;
+let keysCollected = 0;
+let treasuresCollected = 0;
+let score = 0;
 let isPaused = false;
 let pausedAt = 0;
 let audioContext = null;
@@ -84,6 +107,82 @@ function updateVitals() {
     heart.textContent = stillAlive ? "♥" : "♡";
     heart.classList.toggle("life-icon--lost", !stillAlive);
   });
+}
+
+function updateCollectionHud() {
+  keyCountDisplay.textContent = `${keysCollected} / ${keyItems.length}`;
+  treasureCountDisplay.textContent = `${treasuresCollected} / ${treasureSites.length}`;
+  scoreDisplay.textContent = score.toLocaleString();
+}
+
+function resetCollectibles() {
+  keysCollected = 0;
+  treasuresCollected = 0;
+  score = 0;
+
+  for (const item of keyItems) {
+    item.collected = false;
+    item.element.hidden = false;
+  }
+
+  for (const site of treasureSites) {
+    site.revealed = false;
+    site.collected = false;
+    site.element.hidden = false;
+    site.element.classList.remove("treasure-site--revealed");
+    site.chest.hidden = true;
+  }
+
+  updateCollectionHud();
+}
+
+function distanceToItem(item) {
+  return Math.hypot(
+    playerX - item.x * gameArena.clientWidth,
+    playerY - item.y * gameArena.clientHeight,
+  );
+}
+
+function collectNearbyItems() {
+  let scoreChanged = false;
+
+  for (const site of treasureSites) {
+    if (!site.revealed && distanceToItem(site) < 78) {
+      site.revealed = true;
+      site.element.classList.add("treasure-site--revealed");
+      site.chest.hidden = false;
+      setGameStatus("A buried cache glimmers nearby. Move over it to claim the treasure.");
+      announcement.textContent = "A hidden treasure has been revealed nearby.";
+    }
+  }
+
+  for (const item of keyItems) {
+    if (!item.collected && distanceToItem(item) < 32) {
+      item.collected = true;
+      item.element.hidden = true;
+      keysCollected += 1;
+      score += 100;
+      scoreChanged = true;
+      setGameStatus(`Old key collected. +100 points. Keys: ${keysCollected} of ${keyItems.length}.`);
+      announcement.textContent = `Key collected. ${keysCollected} of ${keyItems.length}. 100 points awarded.`;
+    }
+  }
+
+  for (const site of treasureSites) {
+    if (site.revealed && !site.collected && distanceToItem(site) < 34) {
+      site.collected = true;
+      site.element.hidden = true;
+      treasuresCollected += 1;
+      score += 250;
+      scoreChanged = true;
+      setGameStatus(`Hidden treasure found. +250 points. Score: ${score.toLocaleString()}.`);
+      announcement.textContent = `Treasure found. ${treasuresCollected} of ${treasureSites.length}. 250 points awarded.`;
+    }
+  }
+
+  if (scoreChanged) {
+    updateCollectionHud();
+  }
 }
 
 function createAudioScene() {
@@ -382,6 +481,11 @@ function updateEnvironment(timestamp) {
     zone.element.style.left = `${width * zone.x}px`;
     zone.element.style.top = `${height * zone.y}px`;
   }
+
+  for (const item of collectibleItems) {
+    item.element.style.left = `${width * item.x}px`;
+    item.element.style.top = `${height * item.y}px`;
+  }
 }
 
 function isPlayerOnPath() {
@@ -408,6 +512,7 @@ function returnToCheckpoint(message, timestamp) {
     if (lives === 0) {
       updateVitals();
       finalLives.textContent = `LIVES LOST · ${startingLives} / ${startingLives}`;
+      finalScore.textContent = `FINAL SCORE · ${score.toLocaleString()}`;
       stopMovement();
       showScreen(gameOverScreen, gameScreen, "Game over. All lives have been lost.");
       retryButton.focus();
@@ -486,7 +591,7 @@ function updatePlayer(timestamp) {
     if (isPlayerOnPath()) {
       offPathSince = 0;
       if (gameStatus.textContent.startsWith("The path is shifting")) {
-        setGameStatus("Follow the shifting path. Avoid the drifting ghosts.");
+        setGameStatus(defaultGameStatus);
       }
     } else {
       if (!offPathSince) {
@@ -502,6 +607,7 @@ function updatePlayer(timestamp) {
     return;
   }
 
+  collectNearbyItems();
   player.classList.toggle("player--stunned", timestamp < stunnedUntil);
   player.classList.toggle("player--moving", magnitude > 0);
   gameArena.classList.toggle("game-arena--moving", magnitude > 0);
@@ -519,7 +625,7 @@ function startMovement() {
   nextImpactAt = 0;
   stunnedUntil = 0;
   lastFootstepAt = 0;
-  setGameStatus("Follow the shifting path. Avoid the drifting ghosts.");
+  setGameStatus(defaultGameStatus);
   placePlayerAtCenter();
   movementKeys.clear();
   previousFrameTime = 0;
@@ -550,6 +656,7 @@ function restartRun() {
   health = 100;
   lives = startingLives;
   updateVitals();
+  resetCollectibles();
   showScreen(gameScreen, gameOverScreen, "A new attempt begins at the cemetery gate.");
   startMovement();
 }
@@ -558,12 +665,14 @@ function restartPausedRun() {
   health = 100;
   lives = startingLives;
   updateVitals();
-  setGameStatus("Level restarted. Follow the shifting path. Avoid the drifting ghosts.");
+  resetCollectibles();
+  setGameStatus("Level restarted. " + defaultGameStatus);
   startMovement();
   announcement.textContent = "Level restarted with full health and three lives.";
 }
 
 updateVitals();
+updateCollectionHud();
 
 startButton.addEventListener("click", async () => {
   showScreen(chapterScreen, titleScreen, "Chapter selection. Three chapters.");
