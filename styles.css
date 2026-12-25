@@ -411,11 +411,20 @@ h2 span {
   padding: 17px 21px;
   border: 1px solid rgb(200 197 177 / 17%);
   background: rgb(10 15 14 / 72%);
+  color: inherit;
   backdrop-filter: blur(8px);
+  text-align: left;
 }
 
 .chapter-card--open {
   border-color: rgb(198 168 121 / 56%);
+  cursor: pointer;
+  transition: border-color 180ms ease, background 180ms ease;
+}
+
+.chapter-card--open:hover {
+  border-color: #e6c897;
+  background: rgb(198 168 121 / 14%);
 }
 
 .chapter-card__number {
@@ -458,6 +467,265 @@ h2 span {
   text-align: center;
 }
 
+.screen--game {
+  padding: 16px 24px 24px;
+}
+
+.game-content {
+  width: min(100%, 900px);
+}
+
+.game-hud {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.game-hud .back-button {
+  justify-self: start;
+  margin: 0;
+}
+
+.game-hud__title {
+  text-align: center;
+}
+
+.game-hud__title .eyebrow {
+  margin: 0 0 2px;
+  color: var(--accent);
+  font-size: 8px;
+}
+
+.game-hud__title h2 {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: 0.14em;
+}
+
+.phase-badge {
+  justify-self: end;
+  padding: 7px 10px;
+  border: 1px solid rgb(198 168 121 / 42%);
+  color: #d4bd98;
+  font-size: 9px;
+  letter-spacing: 0.13em;
+}
+
+.game-arena {
+  position: relative;
+  height: clamp(280px, 55vh, 540px);
+  overflow: hidden;
+  border: 1px solid rgb(198 168 121 / 35%);
+  background:
+    radial-gradient(ellipse at 50% 38%, rgb(88 107 91 / 25%), transparent 48%),
+    linear-gradient(180deg, #172321 0%, #1d2924 55%, #141a17 100%);
+  isolation: isolate;
+  outline: none;
+}
+
+.game-arena:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.game-moon {
+  position: absolute;
+  top: 9%;
+  left: 50%;
+  width: clamp(44px, 8vw, 82px);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: #b8b9a5;
+  box-shadow: 0 0 28px 8px rgb(196 201 175 / 17%);
+  opacity: 0.65;
+}
+
+.game-trees {
+  position: absolute;
+  right: 0;
+  bottom: 35%;
+  left: 0;
+  height: 40%;
+  background: #101816;
+  clip-path: polygon(0 48%, 4% 37%, 7% 45%, 12% 8%, 15% 45%, 20% 25%, 24% 48%, 29% 4%, 33% 47%, 38% 27%, 42% 48%, 47% 12%, 51% 47%, 58% 20%, 61% 48%, 67% 2%, 71% 45%, 76% 18%, 80% 48%, 85% 8%, 89% 48%, 94% 25%, 100% 45%, 100% 100%, 0 100%);
+}
+
+.game-path {
+  position: absolute;
+  z-index: 1;
+  right: 26%;
+  bottom: -24%;
+  left: 26%;
+  height: 67%;
+  background: linear-gradient(180deg, rgb(129 119 91 / 8%), rgb(137 125 93 / 29%));
+  clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%);
+}
+
+.game-graves {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 7%;
+  left: 0;
+  height: 34%;
+}
+
+.game-grave {
+  position: absolute;
+  bottom: 0;
+  width: clamp(25px, 5vw, 48px);
+  height: clamp(42px, 9vh, 75px);
+  border: 2px solid #29332d;
+  border-radius: 48% 48% 3px 3px;
+  background: linear-gradient(105deg, #303a32, #171e1a);
+  box-shadow: 6px 7px 10px rgb(0 0 0 / 35%);
+}
+
+.game-grave::before,
+.game-grave::after {
+  position: absolute;
+  top: 28%;
+  left: 50%;
+  content: "";
+  transform: translateX(-50%);
+  background: #505447;
+}
+
+.game-grave::before {
+  width: 2px;
+  height: 21%;
+}
+
+.game-grave::after {
+  width: 19%;
+  height: 2px;
+}
+
+.game-grave--one { left: 12%; height: 60%; }
+.game-grave--two { left: 29%; height: 86%; }
+.game-grave--three { right: 31%; height: 68%; }
+.game-grave--four { right: 15%; height: 92%; }
+.game-grave--five { left: 48%; height: 48%; }
+
+.player {
+  position: absolute;
+  z-index: 3;
+  width: 36px;
+  height: 54px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.player__shadow,
+.player__legs,
+.player__cloak,
+.player__hood,
+.player__face {
+  position: absolute;
+  display: block;
+}
+
+.player__shadow {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 10px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 48%);
+  filter: blur(3px);
+}
+
+.player__legs {
+  z-index: 1;
+  bottom: 4px;
+  left: 13px;
+  width: 12px;
+  height: 15px;
+  border-radius: 0 0 4px 4px;
+  background: #171b1b;
+}
+
+.player__cloak {
+  z-index: 2;
+  top: 23px;
+  left: 5px;
+  width: 26px;
+  height: 28px;
+  border: 1px solid #596054;
+  background: linear-gradient(100deg, #40483e, #202824 75%);
+  clip-path: polygon(24% 0, 76% 0, 100% 100%, 0 100%);
+}
+
+.player__hood {
+  z-index: 3;
+  top: 3px;
+  left: 7px;
+  width: 22px;
+  height: 25px;
+  border: 1px solid #646858;
+  border-radius: 50% 50% 38% 38%;
+  background: radial-gradient(ellipse at 50% 45%, #3b443c 0 42%, #202722 72%);
+}
+
+.player__face {
+  top: 9px;
+  left: 6px;
+  width: 8px;
+  height: 7px;
+  border-radius: 50%;
+  background: #0a100e;
+  box-shadow: 2px 2px 0 -1px #c8bb92;
+}
+
+.player--moving .player__cloak,
+.player--moving .player__legs {
+  animation: walk-bob 180ms ease-in-out infinite alternate;
+}
+
+.arena-vignette {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  border: 0;
+  background:
+    linear-gradient(180deg, rgb(5 8 7 / 20%), transparent 28% 70%, rgb(5 8 7 / 28%)),
+    radial-gradient(ellipse, transparent 35%, rgb(4 7 6 / 40%) 100%);
+  pointer-events: none;
+}
+
+.movement-instructions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin: 15px 0 0;
+  color: #afb2a8;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+}
+
+.movement-instructions > span:not(.instructions-or, .instructions-label) {
+  display: inline-grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border: 1px solid rgb(218 213 193 / 30%);
+  background: rgb(12 17 15 / 55%);
+  color: #e1ddce;
+  font-size: 10px;
+}
+
+.instructions-or {
+  margin: 0 5px;
+  font-size: 8px;
+}
+
+.instructions-label {
+  margin-left: 6px;
+}
+
 .screen-reader-only {
   position: absolute;
   width: 1px;
@@ -478,6 +746,11 @@ h2 span {
   to { opacity: 1; }
 }
 
+@keyframes walk-bob {
+  from { translate: 0 0; }
+  to { translate: 0 -2px; }
+}
+
 @media (max-width: 600px) {
   .topbar {
     padding-top: 22px;
@@ -491,6 +764,19 @@ h2 span {
 
   .screen--chapters {
     padding: 18px 22px 28px;
+  }
+
+  .screen--game {
+    padding: 12px 16px 20px;
+  }
+
+  .game-arena {
+    height: clamp(280px, 52vh, 460px);
+  }
+
+  .phase-badge {
+    padding: 6px;
+    font-size: 8px;
   }
 
   .back-button {

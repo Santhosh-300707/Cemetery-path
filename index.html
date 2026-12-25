@@ -70,14 +70,14 @@
           <p class="eyebrow">CHOOSE YOUR PATH</p>
           <h2 id="chapter-title">THE NIGHT HAS <span>THREE</span> CHAPTERS</h2>
           <div class="chapter-list">
-            <article class="chapter-card chapter-card--open">
+            <button class="chapter-card chapter-card--open" id="enter-level" type="button">
               <span class="chapter-card__number">01</span>
               <div class="chapter-card__details">
                 <h3>The Gate</h3>
                 <p>Every journey begins somewhere.</p>
               </div>
-              <span class="chapter-card__status">COMING SOON</span>
-            </article>
+              <span class="chapter-card__status">ENTER</span>
+            </button>
             <article class="chapter-card chapter-card--sealed" aria-disabled="true">
               <span class="chapter-card__number">02</span>
               <div class="chapter-card__details">
@@ -95,7 +95,61 @@
               <span class="chapter-card__status">SEALED</span>
             </article>
           </div>
-          <p class="phase-note">PHASE 1 · THE GROUNDS ARE WAITING</p>
+          <p class="phase-note">PHASE 2 · SELECT THE GATE TO MOVE</p>
+        </div>
+      </section>
+
+      <section
+        class="screen screen--game"
+        id="game-screen"
+        aria-labelledby="level-title"
+        hidden
+      >
+        <div class="game-content">
+          <header class="game-hud">
+            <button class="back-button" id="exit-level" type="button">
+              <span aria-hidden="true">←</span> CHAPTERS
+            </button>
+            <div class="game-hud__title">
+              <p class="eyebrow">CHAPTER 01</p>
+              <h2 id="level-title">THE GATE</h2>
+            </div>
+            <span class="phase-badge">PHASE 2</span>
+          </header>
+          <div
+            class="game-arena"
+            id="game-arena"
+            role="application"
+            aria-label="The Gate cemetery. Use WASD or the arrow keys to move."
+            aria-describedby="movement-instructions"
+            tabindex="0"
+          >
+            <div class="game-moon" aria-hidden="true"></div>
+            <div class="game-trees" aria-hidden="true"></div>
+            <div class="game-path" aria-hidden="true"></div>
+            <div class="game-graves" aria-hidden="true">
+              <span class="game-grave game-grave--one"></span>
+              <span class="game-grave game-grave--two"></span>
+              <span class="game-grave game-grave--three"></span>
+              <span class="game-grave game-grave--four"></span>
+              <span class="game-grave game-grave--five"></span>
+            </div>
+            <div class="player" id="player" role="img" aria-label="Your character">
+              <span class="player__shadow"></span>
+              <span class="player__legs"></span>
+              <span class="player__cloak"></span>
+              <span class="player__hood">
+                <span class="player__face"></span>
+              </span>
+            </div>
+            <div class="arena-vignette" aria-hidden="true"></div>
+          </div>
+          <p class="movement-instructions" id="movement-instructions">
+            <span>W</span><span>A</span><span>S</span><span>D</span>
+            <span class="instructions-or">OR</span>
+            <span>↑</span><span>←</span><span>↓</span><span>→</span>
+            <span class="instructions-label">TO MOVE</span>
+          </p>
         </div>
       </section>
 
