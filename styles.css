@@ -518,8 +518,8 @@ h2 span {
   overflow: hidden;
   border: 1px solid rgb(198 168 121 / 35%);
   background:
-    radial-gradient(ellipse at 50% 38%, rgb(88 107 91 / 25%), transparent 48%),
-    linear-gradient(180deg, #172321 0%, #1d2924 55%, #141a17 100%);
+    radial-gradient(ellipse at 50% 30%, rgb(89 108 93 / 15%), transparent 44%),
+    linear-gradient(180deg, #101a19 0%, #17211e 46%, #101512 100%);
   isolation: isolate;
   outline: none;
 }
@@ -531,41 +531,102 @@ h2 span {
 
 .game-moon {
   position: absolute;
+  z-index: 1;
   top: 9%;
   left: 50%;
   width: clamp(44px, 8vw, 82px);
   aspect-ratio: 1;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: #b8b9a5;
-  box-shadow: 0 0 28px 8px rgb(196 201 175 / 17%);
-  opacity: 0.65;
+  background: radial-gradient(circle at 38% 36%, #d1d0b8, #969b88 72%);
+  box-shadow: 0 0 24px 8px rgb(196 201 175 / 18%), 0 0 96px 38px rgb(169 187 170 / 12%);
+  opacity: 0.72;
+  animation: moon-breathe 9s ease-in-out infinite alternate;
 }
 
 .game-trees {
   position: absolute;
+  z-index: 1;
   right: 0;
   bottom: 35%;
   left: 0;
   height: 40%;
-  background: #101816;
+  background: linear-gradient(180deg, #0c1210, #111916);
   clip-path: polygon(0 48%, 4% 37%, 7% 45%, 12% 8%, 15% 45%, 20% 25%, 24% 48%, 29% 4%, 33% 47%, 38% 27%, 42% 48%, 47% 12%, 51% 47%, 58% 20%, 61% 48%, 67% 2%, 71% 45%, 76% 18%, 80% 48%, 85% 8%, 89% 48%, 94% 25%, 100% 45%, 100% 100%, 0 100%);
+}
+
+.game-tree {
+  position: absolute;
+  z-index: 1;
+  top: 5%;
+  bottom: 20%;
+  width: clamp(74px, 13vw, 138px);
+  opacity: 0.87;
+  pointer-events: none;
+}
+
+.game-tree::before,
+.game-tree::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(90deg, #0a100e, #18211c 48%, #0b110f);
+}
+
+.game-tree::before {
+  clip-path: polygon(43% 100%, 48% 67%, 9% 43%, 42% 58%, 28% 28%, 48% 49%, 44% 9%, 54% 0, 61% 46%, 84% 22%, 65% 57%, 100% 46%, 61% 71%, 59% 100%);
+}
+
+.game-tree::after {
+  inset: 23% 0 auto;
+  height: 48%;
+  background: #0a100e;
+  clip-path: polygon(45% 100%, 47% 39%, 0 0, 48% 28%, 54% 0, 57% 31%, 100% 9%, 61% 48%, 59% 100%);
+  opacity: 0.8;
+}
+
+.game-tree--left {
+  left: -2%;
+}
+
+.game-tree--right {
+  right: -3%;
+  transform: scaleX(-1) scale(1.12);
+}
+
+.game-light {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 84%, rgb(181 174 132 / 14%), transparent 42%),
+    radial-gradient(ellipse at 50% 10%, rgb(194 203 179 / 8%), transparent 39%);
+  mix-blend-mode: screen;
+  opacity: 0.82;
+  transition: opacity 400ms ease;
+  pointer-events: none;
+}
+
+.game-arena--moving .game-light {
+  opacity: 1;
 }
 
 .game-path {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   right: 26%;
   bottom: -24%;
   left: 26%;
   height: 67%;
-  background: linear-gradient(180deg, rgb(129 119 91 / 8%), rgb(137 125 93 / 29%));
+  background:
+    linear-gradient(180deg, rgb(143 137 105 / 8%), rgb(120 113 85 / 23%)),
+    repeating-linear-gradient(174deg, transparent 0 26px, rgb(13 18 15 / 13%) 27px 29px);
   clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%);
 }
 
 .game-graves {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   right: 0;
   bottom: 7%;
   left: 0;
@@ -579,18 +640,21 @@ h2 span {
   height: clamp(42px, 9vh, 75px);
   border: 2px solid #29332d;
   border-radius: 48% 48% 3px 3px;
-  background: linear-gradient(105deg, #303a32, #171e1a);
-  box-shadow: 6px 7px 10px rgb(0 0 0 / 35%);
+  background:
+    linear-gradient(105deg, rgb(129 137 110 / 8%), transparent 37%),
+    linear-gradient(105deg, #28322c, #141a17 80%);
+  box-shadow: inset 2px 0 5px rgb(177 183 147 / 8%), 6px 7px 10px rgb(0 0 0 / 42%);
 }
 
 .game-grave::before,
 .game-grave::after {
   position: absolute;
-  top: 28%;
+  top: 27%;
   left: 50%;
   content: "";
   transform: translateX(-50%);
-  background: #505447;
+  background: #58604d;
+  box-shadow: 0 0 5px rgb(155 165 124 / 22%);
 }
 
 .game-grave::before {
@@ -609,9 +673,72 @@ h2 span {
 .game-grave--four { right: 15%; height: 92%; }
 .game-grave--five { left: 48%; height: 48%; }
 
+.game-fog {
+  position: absolute;
+  right: -20%;
+  left: -20%;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 22% 52%, rgb(184 196 176 / 48%), transparent 36%),
+    radial-gradient(ellipse at 68% 48%, rgb(172 185 169 / 40%), transparent 42%),
+    linear-gradient(180deg, transparent, rgb(162 176 159 / 20%), transparent);
+  filter: blur(16px);
+  pointer-events: none;
+  animation: fog-drift 23s ease-in-out infinite alternate;
+}
+
+.game-fog--distant {
+  z-index: 2;
+  top: 43%;
+  height: 17%;
+  opacity: 0.4;
+  filter: blur(20px);
+  animation-duration: 31s;
+}
+
+.game-fog--middle {
+  z-index: 4;
+  bottom: 12%;
+  height: 23%;
+  opacity: 0.58;
+  animation-delay: -9s;
+}
+
+.game-fog--foreground {
+  z-index: 6;
+  right: -28%;
+  bottom: -8%;
+  left: -28%;
+  height: 26%;
+  opacity: 0.44;
+  filter: blur(22px);
+  animation-duration: 28s;
+  animation-delay: -16s;
+}
+
+.game-arena--moving .game-fog--middle {
+  animation-duration: 13s;
+}
+
+.firefly {
+  position: absolute;
+  z-index: 6;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #d4d09a;
+  box-shadow: 0 0 8px 3px rgb(199 194 128 / 48%);
+  animation: firefly-glow 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.firefly--one { top: 54%; left: 19%; }
+.firefly--two { top: 67%; right: 24%; animation-delay: -1.3s; }
+.firefly--three { top: 43%; right: 37%; width: 3px; height: 3px; animation-delay: -2.7s; }
+
 .player {
   position: absolute;
-  z-index: 3;
+  z-index: 5;
   width: 36px;
   height: 54px;
   transform: translate(-50%, -50%);
@@ -686,12 +813,12 @@ h2 span {
 
 .arena-vignette {
   position: absolute;
-  z-index: 4;
+  z-index: 7;
   inset: 0;
   border: 0;
   background:
-    linear-gradient(180deg, rgb(5 8 7 / 20%), transparent 28% 70%, rgb(5 8 7 / 28%)),
-    radial-gradient(ellipse, transparent 35%, rgb(4 7 6 / 40%) 100%);
+    linear-gradient(180deg, rgb(3 6 5 / 30%), transparent 24% 66%, rgb(3 6 5 / 38%)),
+    radial-gradient(ellipse, transparent 24%, rgb(3 5 4 / 54%) 100%);
   pointer-events: none;
 }
 
@@ -749,6 +876,21 @@ h2 span {
 @keyframes walk-bob {
   from { translate: 0 0; }
   to { translate: 0 -2px; }
+}
+
+@keyframes fog-drift {
+  from { transform: translate3d(-3%, 3px, 0) scale(1); }
+  to { transform: translate3d(4%, -5px, 0) scale(1.04); }
+}
+
+@keyframes moon-breathe {
+  from { box-shadow: 0 0 22px 6px rgb(196 201 175 / 15%), 0 0 82px 30px rgb(169 187 170 / 9%); }
+  to { box-shadow: 0 0 30px 10px rgb(196 201 175 / 22%), 0 0 112px 46px rgb(169 187 170 / 14%); }
+}
+
+@keyframes firefly-glow {
+  0%, 100% { opacity: 0.18; transform: translateY(3px) scale(0.8); }
+  45% { opacity: 0.95; transform: translateY(-5px) scale(1.1); }
 }
 
 @media (max-width: 600px) {

@@ -64,6 +64,7 @@ function updatePlayer(timestamp) {
   }
 
   player.classList.toggle("player--moving", magnitude > 0);
+  gameArena.classList.toggle("game-arena--moving", magnitude > 0);
   animationFrameId = requestAnimationFrame(updatePlayer);
 }
 
@@ -79,6 +80,7 @@ function startMovement() {
 function stopMovement() {
   movementKeys.clear();
   player.classList.remove("player--moving");
+  gameArena.classList.remove("game-arena--moving");
   previousFrameTime = 0;
   cancelAnimationFrame(animationFrameId);
   animationFrameId = 0;
