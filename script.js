@@ -1623,3 +1623,39 @@ victoryMainMenuButton?.addEventListener("click", () => {
   showScreen(titleScreen, victoryScreen, "Returned to main menu.");
   startButton?.focus();
 });
+
+/* Phase 23: Mobile Touch Controls */
+const touchDirectionButtons = Array.from(document.querySelectorAll(".touch-btn[data-dir]"));
+const touchActionButton = document.querySelector("#touch-action-button");
+const touchKeyMap = {
+  up: "ArrowUp",
+  down: "ArrowDown",
+  left: "ArrowLeft",
+  right: "ArrowRight",
+};
+
+touchDirectionButtons.forEach((button) => {
+  const mappedKey = touchKeyMap[button.dataset.dir];
+  if (!mappedKey) {
+    return;
+  }
+
+  const releaseDirection = () => {
+    pressedKeys.delete(mappedKey);
+    button.classList.remove("touch-btn--active");
+  };
+
+  button.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    pressedKeys.add(mappedKey);
+    button.classList.add("touch-btn--active");
+  });
+  button.addEventListener("pointerup", releaseDirection);
+  button.addEventListener("pointercancel", releaseDirection);
+  button.addEventListener("pointerleave", releaseDirection);
+});
+
+touchActionButton?.addEventListener("pointerdown", (event) => {
+  event.preventDefault();
+  window.dispatchEvent(new KeyboardEvent("keydown", { key: "e", code: "KeyE" }));
+});

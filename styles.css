@@ -2698,3 +2698,91 @@ h2 span {
     transform: scale(1.18) translateY(8px);
   }
 }
+
+/* Phase 23: Mobile Touch Controls & Responsive Layout */
+.game-arena,
+.touch-controls {
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+
+.touch-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.9rem;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.touch-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 48px);
+  grid-template-rows: repeat(2, 48px);
+  gap: 6px;
+}
+
+.touch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(232 223 207 / 24%);
+  border-radius: 10px;
+  background: rgb(16 19 26 / 86%);
+  color: #e8dfcf;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.touch-btn:active,
+.touch-btn--active {
+  background: rgb(217 107 82 / 36%);
+  border-color: rgb(255 190 156 / 65%);
+  transform: scale(0.95);
+}
+
+.touch-btn--up {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.touch-btn--left {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.touch-btn--down {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.touch-btn--right {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.touch-btn--action {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+}
+
+@media (max-width: 720px) {
+  .game-arena {
+    height: min(54vh, 380px);
+  }
+
+  .game-hud {
+    gap: 0.45rem;
+  }
+
+  .touch-dpad {
+    grid-template-columns: repeat(3, 44px);
+    grid-template-rows: repeat(2, 44px);
+  }
+}
