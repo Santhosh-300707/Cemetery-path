@@ -122,7 +122,17 @@
               <p class="eyebrow">CHAPTER 01</p>
               <h2 id="level-title">THE GATE</h2>
             </div>
-            <span class="phase-badge">PHASE 7</span>
+            <div class="game-hud__actions">
+              <span class="phase-badge">PHASE 8</span>
+              <button
+                class="pause-button"
+                id="pause-button"
+                type="button"
+                aria-label="Pause game"
+              >
+                <span aria-hidden="true">Ⅱ</span> PAUSE
+              </button>
+            </div>
           </header>
           <div class="player-vitals">
             <div class="health-widget">
@@ -175,7 +185,7 @@
             <div
               class="ghost-zone"
               data-x="0.42"
-              data-y="0.65"
+              data-y="0.62"
               aria-hidden="true"
             >
               <span class="ghost-zone__wraith"></span>
@@ -183,7 +193,7 @@
             <div
               class="ghost-zone"
               data-x="0.58"
-              data-y="0.65"
+              data-y="0.62"
               aria-hidden="true"
             >
               <span class="ghost-zone__wraith"></span>
@@ -221,6 +231,27 @@
           <p class="game-status" id="game-status" role="status" aria-live="polite">
             Follow the shifting path. Avoid the drifting ghosts.
           </p>
+        </div>
+        <div
+          class="pause-overlay"
+          id="pause-menu"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="pause-title"
+          hidden
+        >
+          <div class="pause-card">
+            <p class="eyebrow">THE NIGHT HOLDS ITS BREATH</p>
+            <h2 id="pause-title">GAME <span>PAUSED</span></h2>
+            <button class="button button--start" id="resume-button" type="button">
+              <span>RESUME</span>
+              <span class="button__arrow" aria-hidden="true">→</span>
+            </button>
+            <button class="back-button pause-restart" id="restart-level-button" type="button">
+              RESTART LEVEL
+            </button>
+            <p class="pause-hint">ESC OR P TO RESUME</p>
+          </div>
         </div>
       </section>
 

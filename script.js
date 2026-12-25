@@ -5,6 +5,10 @@ const startButton = document.querySelector("#start-button");
 const backButton = document.querySelector("#back-button");
 const enterLevelButton = document.querySelector("#enter-level");
 const exitLevelButton = document.querySelector("#exit-level");
+const pauseButton = document.querySelector("#pause-button");
+const pauseMenu = document.querySelector("#pause-menu");
+const resumeButton = document.querySelector("#resume-button");
+const restartLevelButton = document.querySelector("#restart-level-button");
 const retryButton = document.querySelector("#retry-button");
 const titleButton = document.querySelector("#title-button");
 const gameOverScreen = document.querySelector("#game-over-screen");
@@ -43,6 +47,8 @@ let nextImpactAt = 0;
 let stunnedUntil = 0;
 let health = 100;
 let lives = startingLives;
+let isPaused = false;
+let pausedAt = 0;
 let audioContext = null;
 let masterGain = null;
 let ambientGain = null;
@@ -296,6 +302,48 @@ function playNearbyGhostSound(timestamp) {
   }
 }
 
+function pauseGame() {
+  if (gameScreen.hidden || isPaused) {
+    return;
+  }
+
+  isPaused = true;
+  pausedAt = performance.now();
+  movementKeys.clear();
+  lastFootstepAt = 0;
+  player.classList.remove("player--moving");
+  gameArena.classList.remove("game-arena--moving");
+  gameArena.classList.add("game-arena--paused");
+  cancelAnimationFrame(animationFrameId);
+  animationFrameId = 0;
+  pauseMenu.hidden = false;
+  announcement.textContent = "Game paused.";
+  resumeButton.focus();
+}
+
+function resumeGame() {
+  if (!isPaused) {
+    return;
+  }
+
+  const pausedDuration = performance.now() - pausedAt;
+  if (gameStartedAt) gameStartedAt += pausedDuration;
+  if (offPathSince) offPathSince += pausedDuration;
+  if (nextImpactAt) nextImpactAt += pausedDuration;
+  if (stunnedUntil) stunnedUntil += pausedDuration;
+  if (nextGhostSoundAt) nextGhostSoundAt += pausedDuration;
+
+  isPaused = false;
+  pausedAt = 0;
+  previousFrameTime = 0;
+  movementKeys.clear();
+  pauseMenu.hidden = true;
+  gameArena.classList.remove("game-arena--paused");
+  animationFrameId = requestAnimationFrame(updatePlayer);
+  announcement.textContent = "Game resumed.";
+  pauseButton.focus();
+}
+
 function setPlayerPosition(x, y) {
   playerX = x;
   playerY = y;
@@ -403,6 +451,9 @@ function updatePlayer(timestamp) {
     stopMovement();
     return;
   }
+  if (isPaused) {
+    return;
+  }
 
   updateEnvironment(timestamp);
   playNearbyGhostSound(timestamp);
@@ -458,6 +509,10 @@ function updatePlayer(timestamp) {
 }
 
 function startMovement() {
+  isPaused = false;
+  pausedAt = 0;
+  pauseMenu.hidden = true;
+  gameArena.classList.remove("game-arena--paused");
   pathShift = 0;
   gameStartedAt = 0;
   offPathSince = 0;
@@ -474,10 +529,14 @@ function startMovement() {
 }
 
 function stopMovement() {
+  isPaused = false;
+  pausedAt = 0;
+  pauseMenu.hidden = true;
   movementKeys.clear();
   player.classList.remove("player--moving");
   player.classList.remove("player--stunned");
   gameArena.classList.remove("game-arena--moving");
+  gameArena.classList.remove("game-arena--paused");
   shiftingPath.style.transform = "translateX(0)";
   gameArena.style.setProperty("--path-shift", "0px");
   previousFrameTime = 0;
@@ -493,6 +552,15 @@ function restartRun() {
   updateVitals();
   showScreen(gameScreen, gameOverScreen, "A new attempt begins at the cemetery gate.");
   startMovement();
+}
+
+function restartPausedRun() {
+  health = 100;
+  lives = startingLives;
+  updateVitals();
+  setGameStatus("Level restarted. Follow the shifting path. Avoid the drifting ghosts.");
+  startMovement();
+  announcement.textContent = "Level restarted with full health and three lives.";
 }
 
 updateVitals();
@@ -523,6 +591,10 @@ exitLevelButton.addEventListener("click", () => {
   enterLevelButton.focus();
 });
 
+pauseButton.addEventListener("click", pauseGame);
+resumeButton.addEventListener("click", resumeGame);
+restartLevelButton.addEventListener("click", restartPausedRun);
+
 retryButton.addEventListener("click", restartRun);
 
 titleButton.addEventListener("click", () => {
@@ -537,6 +609,30 @@ window.addEventListener("keydown", (event) => {
   }
 
   const key = event.key.toLowerCase();
+  if (key === "escape" || key === "p") {
+    event.preventDefault();
+    if (!event.repeat) {
+      if (isPaused) {
+        resumeGame();
+      } else {
+        pauseGame();
+      }
+    }
+    return;
+  }
+
+  if (isPaused) {
+    if (key === "tab") {
+      event.preventDefault();
+      const pauseControls = [resumeButton, restartLevelButton];
+      const currentIndex = pauseControls.indexOf(document.activeElement);
+      const direction = event.shiftKey ? -1 : 1;
+      const nextIndex = (currentIndex + direction + pauseControls.length) % pauseControls.length;
+      pauseControls[nextIndex].focus();
+    }
+    return;
+  }
+
   if (["w", "a", "s", "d", "arrowup", "arrowleft", "arrowdown", "arrowright"].includes(key)) {
     event.preventDefault();
     movementKeys.add(key);

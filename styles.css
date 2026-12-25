@@ -487,6 +487,7 @@ h2 span {
 }
 
 .screen--game {
+  position: relative;
   padding: 16px 24px 24px;
 }
 
@@ -499,6 +500,13 @@ h2 span {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   margin-bottom: 14px;
+}
+
+.game-hud__actions {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 8px;
 }
 
 .game-hud .back-button {
@@ -529,6 +537,23 @@ h2 span {
   color: #d4bd98;
   font-size: 9px;
   letter-spacing: 0.13em;
+}
+
+.pause-button {
+  padding: 7px 9px;
+  border: 1px solid rgb(198 168 121 / 48%);
+  background: rgb(10 15 14 / 72%);
+  color: #d4c8ae;
+  cursor: pointer;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+.pause-button:hover {
+  border-color: #e6c897;
+  background: rgb(198 168 121 / 14%);
+  color: #f0dfbf;
 }
 
 .player-vitals {
@@ -616,6 +641,12 @@ h2 span {
 .game-arena:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
+}
+
+.game-arena--paused *,
+.game-arena--paused *::before,
+.game-arena--paused *::after {
+  animation-play-state: paused !important;
 }
 
 .game-moon {
@@ -1034,6 +1065,60 @@ h2 span {
   padding: 24px;
 }
 
+.pause-overlay {
+  position: absolute;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(4 7 6 / 78%);
+  backdrop-filter: blur(8px);
+  animation: appear 180ms ease both;
+}
+
+.pause-overlay[hidden] {
+  display: none;
+}
+
+.pause-card {
+  display: grid;
+  width: min(100%, 420px);
+  justify-items: center;
+  padding: clamp(26px, 5vw, 44px);
+  border: 1px solid rgb(198 168 121 / 48%);
+  background: rgb(9 13 12 / 94%);
+  box-shadow: 0 20px 80px rgb(0 0 0 / 52%);
+  text-align: center;
+}
+
+.pause-card .eyebrow {
+  margin-bottom: 12px;
+  font-size: 8px;
+}
+
+.pause-card h2 {
+  margin-bottom: 23px;
+  color: #eeece2;
+  font-size: clamp(30px, 7vw, 45px);
+  letter-spacing: 0.13em;
+}
+
+.pause-card h2 span {
+  color: var(--accent);
+}
+
+.pause-restart {
+  margin: 15px 0 0;
+}
+
+.pause-hint {
+  margin: 20px 0 0;
+  color: #92988f;
+  font-size: 8px;
+  letter-spacing: 0.17em;
+}
+
 .game-over-card {
   display: grid;
   width: min(100%, 500px);
@@ -1153,6 +1238,30 @@ h2 span {
     height: clamp(280px, 52vh, 460px);
   }
 
+  .game-hud {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .game-hud .back-button {
+    font-size: 8px;
+    letter-spacing: 0.12em;
+  }
+
+  .game-hud__actions {
+    gap: 5px;
+  }
+
+  .phase-badge {
+    padding: 6px;
+    font-size: 8px;
+  }
+
+  .pause-button {
+    padding: 6px;
+    font-size: 8px;
+  }
+
   .player-vitals {
     gap: 14px;
     padding: 8px 10px;
@@ -1160,11 +1269,6 @@ h2 span {
 
   .health-widget {
     width: min(100%, 220px);
-  }
-
-  .phase-badge {
-    padding: 6px;
-    font-size: 8px;
   }
 
   .back-button {
