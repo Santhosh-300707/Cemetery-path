@@ -282,6 +282,9 @@ function configureLevel(level) {
   gameArena.setAttribute("aria-label", config.arenaDescription);
   gameArena.classList.toggle("game-arena--level-two", level === 2);
   gameArena.classList.toggle("game-arena--level-three", level === 3);
+  if (level === 3) {
+    triggerScreenShake(380);
+  }
   activeGhostZones = ghostZones.filter((zone) => zone.level === level);
   activeObstacles = obstacles.filter((obstacle) => obstacle.level === level);
   activeSecretPassages = secretPassages.filter((passage) => passage.level === level);
@@ -974,7 +977,20 @@ function isPlayerOnPath() {
   return safeHalfWidth > 0 && Math.abs(playerX - (width / 2 + pathShift)) <= safeHalfWidth;
 }
 
+function triggerScreenShake(duration = 320) {
+  if (!gameArena) {
+    return;
+  }
+  gameArena.classList.remove("game-arena--shake");
+  void gameArena.offsetWidth;
+  gameArena.classList.add("game-arena--shake");
+  window.setTimeout(() => {
+    gameArena.classList.remove("game-arena--shake");
+  }, duration);
+}
+
 function returnToCheckpoint(message, timestamp, damage = 50) {
+  triggerScreenShake();
   health = Math.max(0, health - damage);
   if (health === 0) {
     lives = Math.max(0, lives - 1);
