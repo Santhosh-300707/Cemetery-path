@@ -6,6 +6,9 @@ const backButton = document.querySelector("#back-button");
 const enterLevelButton = document.querySelector("#enter-level");
 const enterLevelTwoButton = document.querySelector("#enter-level-2");
 const enterLevelThreeButton = document.querySelector("#chapter-three-card");
+const continueGameButton = document.querySelector("#continue-game-button");
+const chapterOneStatus = document.querySelector("#chapter-one-status");
+const chapterTwoStatus = document.querySelector("#chapter-two-status");
 const exitLevelButton = document.querySelector("#exit-level");
 const pauseButton = document.querySelector("#pause-button");
 const pauseMenu = document.querySelector("#pause-menu");
@@ -563,34 +566,99 @@ function strikeBoss(timestamp) {
   announcement.textContent = `Boss hit. ${bossHealth} of ${bossMaxHealth} hearts remain.`;
 }
 
-function unlockLevelThree() {
-  const chapterThreeCard = document.querySelector("#chapter-three-card");
-  const chapterThreeStatus = document.querySelector("#chapter-three-status");
-  if (chapterThreeCard) {
-    chapterThreeCard.classList.remove("chapter-card--sealed");
-    chapterThreeCard.classList.add("chapter-card--open");
-    chapterThreeCard.disabled = false;
-    chapterThreeCard.removeAttribute("aria-disabled");
-  }
-  if (chapterThreeStatus) {
-    chapterThreeStatus.textContent = "UNLOCKED";
-  }
+const PROGRESS_STORAGE_KEY = "cemetery-path-progress";
+let gameProgress = loadProgress();
+
+function loadProgress() {
   try {
-    window.localStorage.setItem("cemetery-path-level3-unlocked", "true");
+    const raw = window.localStorage.getItem(PROGRESS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      const unlocked = Array.isArray(parsed.unlockedLevels) ? parsed.unlockedLevels : [1];
+      const completed = Array.isArray(parsed.completedLevels) ? parsed.completedLevels : [];
+      return {
+        unlockedLevels: Array.from(new Set([1, ...unlocked])),
+        completedLevels: Array.from(new Set(completed)),
+      };
+    }
+  } catch {
+    // Ignore storage errors in restricted contexts.
+  }
+  return { unlockedLevels: [1], completedLevels: [] };
+}
+
+function saveProgress() {
+  try {
+    window.localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(gameProgress));
   } catch {
     // Ignore storage errors in restricted contexts.
   }
 }
 
-try {
-  if (window.localStorage.getItem("cemetery-path-level3-unlocked") === "true") {
-    unlockLevelThree();
+function setChapterCardState(button, statusEl, isUnlocked, isCompleted) {
+  if (!button || !statusEl) {
+    return;
   }
-} catch {
-  // Ignore storage errors in restricted contexts.
+  button.classList.toggle("chapter-card--open", isUnlocked);
+  button.classList.toggle("chapter-card--sealed", !isUnlocked);
+  button.disabled = !isUnlocked;
+  if (isUnlocked) {
+    button.removeAttribute("aria-disabled");
+    statusEl.textContent = isCompleted ? "COMPLETED" : "ENTER";
+  } else {
+    button.setAttribute("aria-disabled", "true");
+    statusEl.textContent = "SEALED";
+  }
 }
 
+function applyProgressionUI() {
+  const { unlockedLevels, completedLevels } = gameProgress;
+  setChapterCardState(enterLevelButton, chapterOneStatus, true, completedLevels.includes(1));
+  setChapterCardState(
+    enterLevelTwoButton,
+    chapterTwoStatus,
+    unlockedLevels.includes(2),
+    completedLevels.includes(2),
+  );
+  setChapterCardState(
+    enterLevelThreeButton,
+    document.querySelector("#chapter-three-status"),
+    unlockedLevels.includes(3),
+    completedLevels.includes(3),
+  );
+
+  if (continueGameButton) {
+    const hasProgress = unlockedLevels.length > 1 || completedLevels.length > 0;
+    continueGameButton.hidden = !hasProgress;
+  }
+}
+
+function unlockLevelThree() {
+  if (!gameProgress.unlockedLevels.includes(3)) {
+    gameProgress.unlockedLevels.push(3);
+  }
+  saveProgress();
+  applyProgressionUI();
+}
+
+function markLevelCompleted(level) {
+  if (!gameProgress.completedLevels.includes(level)) {
+    gameProgress.completedLevels.push(level);
+  }
+  if (level === 1 && !gameProgress.unlockedLevels.includes(2)) {
+    gameProgress.unlockedLevels.push(2);
+  }
+  if (level === 2 && !gameProgress.unlockedLevels.includes(3)) {
+    gameProgress.unlockedLevels.push(3);
+  }
+  saveProgress();
+  applyProgressionUI();
+}
+
+applyProgressionUI();
+
 function completeCurrentLevel() {
+  markLevelCompleted(currentLevel);
   levelCompleted = true;
   gameArena.classList.remove("game-arena--boss-active");
   completionScore.textContent = score.toLocaleString();
@@ -1298,11 +1366,19 @@ function enterLevel(level) {
 }
 
 enterLevelButton.addEventListener("click", () => enterLevel(1));
-enterLevelTwoButton.addEventListener("click", () => enterLevel(2));
+enterLevelTwoButton.addEventListener("click", () => {
+  if (!enterLevelTwoButton.disabled) {
+    enterLevel(2);
+  }
+});
 enterLevelThreeButton?.addEventListener("click", () => {
   if (!enterLevelThreeButton.disabled) {
     enterLevel(3);
   }
+});
+continueGameButton?.addEventListener("click", () => {
+  const highestUnlocked = Math.max(...gameProgress.unlockedLevels);
+  enterLevel(highestUnlocked);
 });
 
 exitLevelButton.addEventListener("click", () => {

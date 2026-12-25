@@ -60,6 +60,10 @@
             <span>START GAME</span>
             <span class="button__arrow" aria-hidden="true">→</span>
           </button>
+          <button class="button button--ghost" id="continue-game-button" type="button" hidden>
+            <span>CONTINUE GAME</span>
+            <span class="button__arrow" aria-hidden="true">→</span>
+          </button>
           <p class="chapter-count">THREE CHAPTERS. ONE WAY OUT.</p>
         </div>
         <p class="screen-caption">THE OLD GROUNDS · EST. 1891</p>
@@ -84,15 +88,21 @@
                 <h3>The Gate</h3>
                 <p>Every journey begins somewhere.</p>
               </div>
-              <span class="chapter-card__status">ENTER</span>
+              <span class="chapter-card__status" id="chapter-one-status">ENTER</span>
             </button>
-            <button class="chapter-card chapter-card--open" id="enter-level-2" type="button">
+            <button
+              class="chapter-card chapter-card--sealed"
+              id="enter-level-2"
+              type="button"
+              disabled
+              aria-disabled="true"
+            >
               <span class="chapter-card__number">02</span>
               <div class="chapter-card__details">
                 <h3>The Hollow</h3>
                 <p>The paths narrow and the dead awaken.</p>
               </div>
-              <span class="chapter-card__status">ENTER</span>
+              <span class="chapter-card__status" id="chapter-two-status">SEALED</span>
             </button>
             <button
               class="chapter-card chapter-card--sealed"
@@ -109,7 +119,7 @@
               <span class="chapter-card__status" id="chapter-three-status">SEALED</span>
             </button>
           </div>
-          <p class="phase-note">PHASE 14 · THE LAST LIGHT</p>
+          <p class="phase-note">PHASE 17 · LEVEL PROGRESSION</p>
         </div>
       </section>
 
