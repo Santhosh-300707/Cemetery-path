@@ -2516,3 +2516,59 @@ h2 span {
   transform: translateY(-2px);
   box-shadow: 0 12px 26px rgb(0 0 0 / 55%);
 }
+
+/* Phase 21: Graphics Enhancement */
+.screen--title {
+  background:
+    radial-gradient(circle at 50% 18%, rgb(176 206 248 / 12%), transparent 42%),
+    radial-gradient(circle at 20% 82%, rgb(142 64 52 / 14%), transparent 45%),
+    linear-gradient(180deg, #07090e 0%, #0d1119 55%, #07080c 100%);
+}
+
+.panel {
+  box-shadow:
+    0 24px 64px rgb(0 0 0 / 78%),
+    inset 0 1px 0 rgb(255 255 255 / 8%);
+  backdrop-filter: blur(8px);
+}
+
+.button--start {
+  box-shadow:
+    0 10px 26px rgb(217 107 82 / 28%),
+    inset 0 1px 0 rgb(255 232 214 / 30%);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.button--start:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 14px 32px rgb(217 107 82 / 42%),
+    inset 0 1px 0 rgb(255 232 214 / 40%);
+}
+
+.game-arena {
+  box-shadow:
+    inset 0 0 70px rgb(0 0 0 / 75%),
+    0 20px 50px rgb(0 0 0 / 65%);
+}
+
+.game-arena::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 45%, transparent 56%, rgb(0 0 0 / 52%) 100%);
+  z-index: 6;
+}
+
+.game-arena--level-two {
+  box-shadow:
+    inset 0 0 85px rgb(42 6 12 / 78%),
+    0 20px 54px rgb(0 0 0 / 72%);
+}
+
+.game-arena--level-three {
+  box-shadow:
+    inset 0 0 85px rgb(6 14 28 / 82%),
+    0 20px 54px rgb(0 0 0 / 75%);
+}
